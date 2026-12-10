@@ -257,6 +257,8 @@ export type BlobMetadata = { [x: string]: JsonValue }
 
 export type BlobSize = { width: number; height: number }
 
+export type GenerateVideoFile = { mime: string; durationSeconds?: number; width?: number; height?: number }
+
 export type GenerateVideoErrorReason = "failed" | "cancelled" | "expired" | "unknown"
 
 export type GeneratePredicateAnswer = { type: "predicate"; name: string; probability: number }
@@ -907,9 +909,41 @@ export type ModelCost = {
   cache: { read: MoneyUSDPerMillionTokens; write: MoneyUSDPerMillionTokens }
 }
 
-export type GenerateVideoRunning = { id: GenerateVideoID; status: "running" }
+export type GenerateVideoRunning = {
+  id: GenerateVideoID
+  status: "running"
+  progress?: number
+  window?: number
+  totalWindows?: number
+  renderedSeconds?: number
+  etaSeconds?: number
+  previewUrls?: Array<string>
+}
 
 export type BlobAudio = {
+  type: "audio"
+  id: BlobID
+  sessionID?: SessionID | null
+  mime: string
+  bytes: number
+  name?: string | null
+  metadata?: BlobMetadata | null
+  time: { created: number; updated: number }
+  durationMs?: number | null
+}
+
+export type BlobFile = {
+  type: "file"
+  id: BlobID
+  sessionID?: SessionID | null
+  mime: string
+  bytes: number
+  name?: string | null
+  metadata?: BlobMetadata | null
+  time: { created: number; updated: number }
+}
+
+export type BlobAudio1 = {
   type: "audio"
   id: BlobID
   sessionID?: SessionID | undefined
@@ -921,7 +955,7 @@ export type BlobAudio = {
   durationMs?: number | undefined
 }
 
-export type BlobFile = {
+export type BlobFile1 = {
   type: "file"
   id: BlobID
   sessionID?: SessionID | undefined
@@ -935,6 +969,31 @@ export type BlobFile = {
 export type BlobImage = {
   type: "image"
   id: BlobID
+  sessionID?: SessionID | null
+  mime: string
+  bytes: number
+  name?: string | null
+  metadata?: BlobMetadata | null
+  time: { created: number; updated: number }
+  size?: BlobSize | null
+}
+
+export type BlobVideo = {
+  type: "video"
+  id: BlobID
+  sessionID?: SessionID | null
+  mime: string
+  bytes: number
+  name?: string | null
+  metadata?: BlobMetadata | null
+  time: { created: number; updated: number }
+  size?: BlobSize | null
+  durationMs?: number | null
+}
+
+export type BlobImage1 = {
+  type: "image"
+  id: BlobID
   sessionID?: SessionID | undefined
   mime: string
   bytes: number
@@ -944,7 +1003,7 @@ export type BlobImage = {
   size?: BlobSize | undefined
 }
 
-export type BlobVideo = {
+export type BlobVideo1 = {
   type: "video"
   id: BlobID
   sessionID?: SessionID | undefined
@@ -1111,6 +1170,7 @@ export type JobShell = {
   status: JobStatus
   title?: string
   time: JobTime
+  metadata?: { [x: string]: JsonValue }
   shellID: string
   command: string
 }
@@ -1122,6 +1182,7 @@ export type JobSubagent = {
   status: JobStatus
   title?: string
   time: JobTime
+  metadata?: { [x: string]: JsonValue }
   childSessionID: SessionID
   agent: string
   description: string
@@ -1134,6 +1195,7 @@ export type JobImage = {
   status: JobStatus
   title?: string
   time: JobTime
+  metadata?: { [x: string]: JsonValue }
   path: string
   model: string
 }
@@ -1145,6 +1207,7 @@ export type JobVideo = {
   status: JobStatus
   title?: string
   time: JobTime
+  metadata?: { [x: string]: JsonValue }
   path: string
 }
 
@@ -1155,6 +1218,7 @@ export type JobCodeMode = {
   status: JobStatus
   title?: string
   time: JobTime
+  metadata?: { [x: string]: JsonValue }
 }
 
 export type FormStringField1 = {
@@ -2325,6 +2389,23 @@ export type ShellDeleted = {
   data: { id: ShellID }
 }
 
+export type ExperimentalVideoProgress = {
+  id: EventID
+  created: number
+  metadata?: { [x: string]: any }
+  type: "experimental.video.progress"
+  location?: LocationRef
+  data: {
+    id: GenerateVideoID
+    progress?: number
+    window?: number
+    totalWindows?: number
+    renderedSeconds?: number
+    etaSeconds?: number
+    previewUrls?: Array<string>
+  }
+}
+
 export type FormCancelled = {
   id: EventID
   created: number
@@ -2593,6 +2674,8 @@ export type SessionMessageToolStateError1 = {
 export type GenerateVideoCreateResponse = { data: GenerateVideoRunning }
 
 export type BlobInfo = BlobImage | BlobVideo | BlobAudio | BlobFile
+
+export type BlobInfo1 = BlobImage1 | BlobVideo1 | BlobAudio1 | BlobFile1
 
 export type GenerateDecisionAnswer =
   | GeneratePredicateAnswer
@@ -3186,10 +3269,15 @@ export type SessionMessageAssistantTool1 = {
   time: { created: number; ran?: number; completed?: number }
 }
 
-export type GenerateVideoCompleted = { id: GenerateVideoID; status: "completed"; blobs: Array<BlobInfo> }
+export type GenerateVideoCompleted = {
+  id: GenerateVideoID
+  status: "completed"
+  blobs: Array<BlobInfo>
+  files?: Array<GenerateVideoFile>
+}
 
 export type BlobListResponse = {
-  data: Array<BlobInfo>
+  data: Array<BlobInfo1>
   cursor: { previous?: BlobListCursor | undefined; next?: BlobListCursor | undefined }
 }
 
@@ -3527,6 +3615,7 @@ export type V2Event =
   | ShellExited
   | ShellDeleted
   | ExperimentalJobUpdated
+  | ExperimentalVideoProgress
   | FormCreated
   | FormReplied
   | FormCancelled
@@ -5136,6 +5225,7 @@ export type EventSubscribeInput = {
         | "shell.exited"
         | "shell.deleted"
         | "experimental.job.updated"
+        | "experimental.video.progress"
         | "form.created"
         | "form.replied"
         | "form.cancelled"
@@ -5279,11 +5369,11 @@ export type ExperimentalBlobCreateInput = {
   readonly payload: globalThis.Uint8Array | globalThis.Blob
 }
 
-export type ExperimentalBlobCreateOutput = { data: BlobInfo }["data"]
+export type ExperimentalBlobCreateOutput = { data: BlobInfo1 }["data"]
 
 export type ExperimentalBlobGetInput = { readonly blobID: string }
 
-export type ExperimentalBlobGetOutput = { data: BlobInfo }["data"]
+export type ExperimentalBlobGetOutput = { data: BlobInfo1 }["data"]
 
 export type ExperimentalBlobContentInput = { readonly blobID: string }
 
@@ -5295,7 +5385,7 @@ export type ExperimentalBlobUpdateInput = {
   readonly metadata?: { readonly [x: string]: JsonValue } | undefined
 }
 
-export type ExperimentalBlobUpdateOutput = { data: BlobInfo }["data"]
+export type ExperimentalBlobUpdateOutput = { data: BlobInfo1 }["data"]
 
 export type ExperimentalBlobRemoveInput = { readonly blobID: string }
 

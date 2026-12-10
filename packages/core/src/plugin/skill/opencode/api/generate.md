@@ -88,11 +88,12 @@ Returns: `GenerateDecisionsResponse`
 - `Generate.ScoreQuestion`: `{ type: "score"; name: string; instructions: string; levels: { label, description }[] }` Place the input on ordered levels, lowest first
 - `Generate.Usage`: `{ input?: number; output?: number }` Token counts, when the provider reports them
 - `Generate.VideoAspect`: `string | "auto"` Aspect ratio as width:height, or auto to follow the start image
-- `Generate.VideoCompleted`: `{ id: string; status: "completed"; blobs: Blob.Info[] }`
+- `Generate.VideoCompleted`: `{ id: string; status: "completed"; blobs: Blob.Info[]; files?: Generate.VideoFile[] }`
 - `Generate.VideoError`: `{ id: string; status: "error"; error: string; reason: "failed" | "cancelled" | "expired" | "unknown" }`
+- `Generate.VideoFile`: `{ mime: string; durationSeconds?: number; width?: number; height?: number }`
 - `Generate.VideoJob`: `Generate.VideoRunning | Generate.VideoCompleted | Generate.VideoError`
 - `Generate.VideoResolution`: `"480p" | "720p" | "1080p" | "4k" | string`
-- `Generate.VideoRunning`: `{ id: string; status: "running" }`
+- `Generate.VideoRunning`: `{ id: string; status: "running"; progress?: number; window?: number; totalWindows?: number; renderedSeconds?: number; etaSeconds?: number; previewUrls?: string[] }`
 - `GenerateDecisionsResponse`: `{ data: Generate.DecisionResult }`
 - `GenerateImageResponse`: `{ data: Generate.ImageResult }`
 - `GenerateTextResponse`: `{ data: { text } }`
