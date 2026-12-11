@@ -27,7 +27,7 @@ import { Shell } from "../../shell.js"
 import { ShellPermissions } from "../../shell/permissions.js"
 import { ShellSelect } from "../../shell/select.js"
 import { ShellResult } from "../../shell/result.js"
-import { WaitTool } from "./wait.js"
+import { offersWait } from "../wait-guidance.js"
 import { Workspace } from "../../workspace.js"
 import { toolFailure } from "../runtime.js"
 
@@ -677,7 +677,7 @@ export const Plugin = {
                     sessionID: context.sessionID,
                     info,
                     timeout: () => finalTimeout.value,
-                    wait: WaitTool.offered({
+                    wait: offersWait({
                       fullCodeMode: flags.current().full_codemode.enabled,
                       subagent: context.subagent,
                     }),
@@ -732,7 +732,7 @@ export const Plugin = {
           })
         return toolResult(
           output,
-          WaitTool.offered({ fullCodeMode: flags.current().full_codemode.enabled, subagent: context.subagent }),
+          offersWait({ fullCodeMode: flags.current().full_codemode.enabled, subagent: context.subagent }),
           timeout.value,
         )
       }).pipe(
@@ -895,7 +895,7 @@ export const Plugin = {
               }
             : { codemode: false },
           description: description(shellName),
-          input: input(WaitTool.offered({ fullCodeMode: flags.current().full_codemode.enabled })),
+          input: input(offersWait({ fullCodeMode: flags.current().full_codemode.enabled })),
           output: StructuredOutput,
           execute,
         })
