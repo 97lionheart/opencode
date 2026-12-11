@@ -194,7 +194,10 @@ const messages = [
   Message.tool({ id: call.id, name: call.name, result: "Started.", resultType: "text", running: true }),
 ]
 const second = await ai.generate({ model, tools: [get_weather], messages }) // the model keeps working
-messages.push(second.message, Message.tool({ id: call.id, name: call.name, result: "22°C and clear" }))
+messages.push(
+  second.message,
+  Message.tool({ id: call.id, name: call.name, result: "22°C and clear", resultType: "text" }),
+)
 ```
 
 Replayed calls keep `async: true`. `loop` runs an async tool like any other and sends its final result. Other
@@ -507,8 +510,9 @@ Each model's [models.dev](https://models.dev) entry lists the APIs it serves.
 
 ## Venice AI
 
-`Venice` provides native Chat Completions with streaming tools and reasoning. `model` and `chat`
-select the same API, and `responses` selects its Responses API; credentials default to `VENICE_API_KEY`.
+`Venice` provides native Chat Completions with streaming tools and reasoning. `.model(id)` selects
+Chat Completions (`{ api: "chat-completions" }`), and `.model(id, { api: "responses" })` selects its Responses API;
+credentials default to `VENICE_API_KEY`.
 
 ```ts
 import { ai, Message } from "@opencode/ai/effect"
@@ -705,8 +709,8 @@ metadata is listed in order under `native.<provider>.responses`. The package ent
 ## Alibaba Cloud Model Studio
 
 `Alibaba` provides standard Model Studio inference. Configure a region explicitly, then select
-Chat Completions (`.model` or `.chat`), Anthropic-compatible Messages (`.messages`), or OpenAI-compatible
-Responses (`.responses`). These routes use HTTP/SSE.
+Chat Completions (`.model(id)` or `{ api: "chat-completions" }`), Anthropic-compatible Messages
+(`{ api: "messages" }`), or OpenAI-compatible Responses (`{ api: "responses" }`). These routes use HTTP/SSE.
 
 ```ts
 import { ai } from "@opencode/ai/effect"
@@ -812,12 +816,12 @@ const messages = ai.request({
 
 The products have distinct provider identities and endpoints:
 
-| Provider                            | Selector                    | Default base URL                      |
-| ----------------------------------- | --------------------------- | ------------------------------------- |
-| `ZAI` (`zai`)                       | `.model`, `.chat`, `.image` | `https://api.z.ai/api/paas/v4`        |
-| `ZAICodingPlan` (`zai-coding-plan`) | `.model`, `.chat`           | `https://api.z.ai/api/coding/paas/v4` |
-| `ZAICodingPlan`                     | `.messages`                 | `https://api.z.ai/api/anthropic/v1`   |
-| `ZAICodingPlan`                     | `.responses`                | `https://api.z.ai/api/v1`             |
+| Provider                            | Selector                                     | Default base URL                      |
+| ----------------------------------- | -------------------------------------------- | ------------------------------------- |
+| `ZAI` (`zai`)                       | `.model(id)`, `.image(id)`                   | `https://api.z.ai/api/paas/v4`        |
+| `ZAICodingPlan` (`zai-coding-plan`) | `.model(id)` / `{ api: "chat-completions" }` | `https://api.z.ai/api/coding/paas/v4` |
+| `ZAICodingPlan`                     | `.model(id, { api: "messages" })`            | `https://api.z.ai/api/anthropic/v1`   |
+| `ZAICodingPlan`                     | `.model(id, { api: "responses" })`           | `https://api.z.ai/api/v1`             |
 
 Both read `ZAI_API_KEY` when `apiKey` is omitted and support an explicit `auth` override.
 Coding Plan requires an active subscription. `baseURL` overrides the selected API's
@@ -932,7 +936,7 @@ const response = await Effect.runPromise(ai.generate(request).pipe(Effect.provid
 console.log(Message.text(response.message))
 ```
 
-Select `minimax.model("MiniMax-M3", { api: "chat-completions" })` or `minimax.model("MiniMax-M3", { api: "responses" })` for MiniMax's native Chat Completions
+Select `minimax().model("MiniMax-M3", { api: "chat-completions" })` or `minimax().model("MiniMax-M3", { api: "responses" })` for MiniMax's native Chat Completions
 and Responses APIs. The matching package entrypoints are `@opencode/ai/providers/minimax/messages`,
 `@opencode/ai/providers/minimax/chat`, and `@opencode/ai/providers/minimax/responses`.
 
@@ -967,7 +971,7 @@ const request = ai.request({
 })
 ```
 
-`meta.model("muse-spark-1.3", { api: "chat-completions" })` selects Chat Completions; `meta.model("muse-spark-1.3", { api: "messages" })` selects
+`meta().model("muse-spark-1.3", { api: "chat-completions" })` selects Chat Completions; `meta().model("muse-spark-1.3", { api: "messages" })` selects
 the Anthropic-compatible Messages API. All use `https://api.meta.ai/v1`. The package entrypoints
 `@opencode/ai/providers/meta/responses`, `meta/chat`, and `meta/messages` expose `model(modelID, settings)`.
 
@@ -1016,7 +1020,7 @@ const edit = ai.image.generate({
 The default image format is WEBP; `outputFormat` also accepts PNG/JPEG and `responseFormat: "url"`
 returns a signed URL. `aspect` lowers to Meta's `size`, which is only an aspect-ratio hint: Meta renders about 2.5
 megapixels whatever you ask, so `resolution` is ignored. For conversational images, select
-`meta.model("muse-image-1.0", { api: "responses" })` with `tools: [imageGeneration({ reasoningStrength: "low" })]` from `@opencode/ai/providers/meta`.
+`meta().model("muse-image-1.0", { api: "responses" })` with `tools: [imageGeneration({ reasoningStrength: "low" })]` from `@opencode/ai/providers/meta`.
 Generated images are provider-executed tool results with file content. Retain the assistant message to
 replay the signed image handle on the next request. Muse Image accepts only the `image_generation` tool.
 
