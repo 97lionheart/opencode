@@ -9,12 +9,15 @@
 //!   [`AiError::is_retryable`], [`AiError::retry_after_ms`], and optional [`AiError::partial`].
 //! - **Open by default:** unknown `native` keys pass through unchanged on every API.
 
+#![deny(missing_docs)]
+
 pub mod api;
 pub(crate) mod async_tools;
 pub mod auth;
 pub(crate) mod catalog;
 pub mod classify;
 pub mod client;
+/// Unified error type (`AiError`), tagged failure reasons (`AiErrorReason`), and HTTP/transport diagnostics.
 pub mod error;
 #[cfg(feature = "experimental")]
 pub mod experimental;
@@ -26,7 +29,9 @@ pub mod protocols;
 pub mod provider;
 pub mod providers;
 pub mod response;
+/// Canonical plain-data schema types for messages, content parts, tools, requests, events, usage, media, and options.
 pub mod schema;
+/// Redacted credential wrapper (`Secret`) that masks values in `Debug`, `Display`, and `Serialize`.
 pub mod secret;
 pub mod tool;
 pub mod transport;
@@ -148,7 +153,7 @@ pub mod ai {
         DEFAULT_CLIENT.generate_with(request, options).await
     }
 
-    /// Stream provider-neutral [`StreamEvent`]s for one model call.
+    /// Stream provider-neutral [`StreamEvent`](crate::StreamEvent)s for one model call.
     pub async fn stream(request: Request) -> Result<EventStream> {
         DEFAULT_CLIENT.stream(request).await
     }
@@ -168,7 +173,7 @@ pub mod ai {
         DEFAULT_CLIENT.collect(stream).await
     }
 
-    /// Read a local media file into a [`MediaAsset`](crate::MediaAsset).
+    /// Read a local media file into a [`MediaAsset`].
     pub fn file(path: impl AsRef<Path>) -> Result<MediaAsset> {
         MediaAsset::from_file(path)
     }
@@ -181,10 +186,12 @@ pub mod ai {
         use crate::error::Result;
         use crate::media::speech::{SpeechEventStream, SpeechRequest, SpeechResponse};
 
+        /// Execute the request and return the completed response.
         pub async fn generate(request: SpeechRequest) -> Result<SpeechResponse> {
             DEFAULT_CLIENT.speech().generate(request).await
         }
 
+        /// Execute the request with per-call options and return the completed response.
         pub async fn generate_with(
             request: SpeechRequest,
             options: RunOptions,
@@ -195,10 +202,12 @@ pub mod ai {
                 .await
         }
 
+        /// Execute the request and return an incremental event stream.
         pub async fn stream(request: SpeechRequest) -> Result<SpeechEventStream> {
             DEFAULT_CLIENT.speech().stream(request).await
         }
 
+        /// Execute the request with per-call options and return an incremental event stream.
         pub async fn stream_with(
             request: SpeechRequest,
             options: RunOptions,
@@ -219,10 +228,12 @@ pub mod ai {
         };
         use crate::provider::Model;
 
+        /// Execute the request and return the completed response.
         pub async fn generate(request: TranscriptionRequest) -> Result<TranscriptionResponse> {
             DEFAULT_CLIENT.transcription().generate(request).await
         }
 
+        /// Execute the request with per-call options and return the completed response.
         pub async fn generate_with(
             request: TranscriptionRequest,
             options: AwaitOptions,
@@ -233,10 +244,12 @@ pub mod ai {
                 .await
         }
 
+        /// Execute the request and return an incremental event stream.
         pub async fn stream(request: TranscriptionRequest) -> Result<TranscriptionEventStream> {
             DEFAULT_CLIENT.transcription().stream(request).await
         }
 
+        /// Execute the request with per-call options and return an incremental event stream.
         pub async fn stream_with(
             request: TranscriptionRequest,
             options: AwaitOptions,
@@ -247,10 +260,12 @@ pub mod ai {
                 .await
         }
 
+        /// Submit an asynchronous job and return its provider job handle immediately.
         pub async fn start(request: TranscriptionRequest) -> Result<Job> {
             DEFAULT_CLIENT.transcription().start(request).await
         }
 
+        /// Submit an asynchronous job with per-call options and return its handle immediately.
         pub async fn start_with(request: TranscriptionRequest, options: RunOptions) -> Result<Job> {
             DEFAULT_CLIENT
                 .transcription()
@@ -258,10 +273,12 @@ pub mod ai {
                 .await
         }
 
+        /// Read the current status of a submitted asynchronous job.
         pub async fn status(model: &Model, id: &str) -> Result<JobStatus> {
             DEFAULT_CLIENT.transcription().status(model, id).await
         }
 
+        /// Read the current status of a submitted asynchronous job with per-call options.
         pub async fn status_with(
             model: &Model,
             id: &str,
@@ -273,10 +290,12 @@ pub mod ai {
                 .await
         }
 
+        /// Fetch the completed output of a finished asynchronous job.
         pub async fn result(model: &Model, id: &str) -> Result<TranscriptionResponse> {
             DEFAULT_CLIENT.transcription().result(model, id).await
         }
 
+        /// Fetch the completed output of a finished asynchronous job with per-call options.
         pub async fn result_with(
             model: &Model,
             id: &str,
@@ -288,10 +307,12 @@ pub mod ai {
                 .await
         }
 
+        /// Request cancellation of a submitted asynchronous job.
         pub async fn cancel(model: &Model, id: &str) -> Result<()> {
             DEFAULT_CLIENT.transcription().cancel(model, id).await
         }
 
+        /// Request cancellation of a submitted asynchronous job with per-call options.
         pub async fn cancel_with(model: &Model, id: &str, options: JobOptions) -> Result<()> {
             DEFAULT_CLIENT
                 .transcription()

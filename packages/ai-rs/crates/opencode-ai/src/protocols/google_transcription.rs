@@ -21,6 +21,7 @@ use crate::schema::options::{NativeOptions, deep_merge_json};
 use crate::transport::ExecutedResponse;
 use crate::transport::sse::{SseOptions, SseStream};
 
+/// Default base URL (`https://generativelanguage.googleapis.com/v1beta`).
 pub const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
 
 /// Typed provider-native `generationConfig` options for Google Transcription; unknown keys pass through.
@@ -30,12 +31,15 @@ pub struct GoogleTranscriptionOptions {
         rename = "audioTranscriptionConfig",
         skip_serializing_if = "Option::is_none"
     )]
+    /// Audio transcription config.
     pub audio_transcription_config: Option<Value>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
 
 impl GoogleTranscriptionOptions {
+    /// Set extra.
     pub fn extra(mut self, key: impl Into<String>, value: impl Into<Value>) -> Self {
         self.extra.insert(key.into(), value.into());
         self
@@ -51,6 +55,7 @@ impl From<GoogleTranscriptionOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for google transcription.
 #[derive(Debug, Default)]
 pub struct GoogleTranscriptionProtocol;
 

@@ -10,7 +10,9 @@ use serde_json::Value;
 /// Opaque protocol-owned checkpoint persisted across calls in a conversation.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ChannelCheckpoint {
+    /// Canonical wire protocol identifier.
     pub protocol: String,
+    /// Extracted or configured value.
     pub value: Value,
 }
 
@@ -73,6 +75,7 @@ pub struct MemoryContinuation {
 }
 
 impl MemoryContinuation {
+    /// Create a new `MemoryContinuation`.
     pub fn new() -> Self {
         Self::default()
     }

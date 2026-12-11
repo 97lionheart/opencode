@@ -23,6 +23,7 @@ use crate::schema::options::NativeOptions;
 
 const ID: &str = "google-embed-content";
 const NAME: &str = "Google embedContent";
+/// Default base URL (`https://generativelanguage.googleapis.com/v1beta`).
 pub const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
 /// `batchEmbedContents` takes at most 100 requests per HTTP call.
 pub const MAX_BATCH: usize = 100;
@@ -30,10 +31,13 @@ pub const MAX_BATCH: usize = 100;
 /// Typed native options for Gemini `batchEmbedContents`; unknown keys pass through unchanged.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct GoogleEmbeddingOptions {
+    /// Task type.
     #[serde(rename = "taskType", skip_serializing_if = "Option::is_none")]
     pub task_type: Option<String>,
+    /// Title.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }

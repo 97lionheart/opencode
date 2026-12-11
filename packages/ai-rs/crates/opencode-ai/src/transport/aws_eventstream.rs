@@ -161,7 +161,9 @@ pub struct EventStreamFrame {
 /// Decoded raw frame before JSON payload parsing.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DecodedRawFrame {
+    /// HTTP headers associated with the request or response.
     pub headers: Map<String, Value>,
+    /// Payload.
     pub payload: Vec<u8>,
 }
 
@@ -562,6 +564,7 @@ pub struct AwsEventStream {
 }
 
 impl AwsEventStream {
+    /// Create a new `AwsEventStream`.
     pub fn new(inner: TimedBodyStream, route: &'static str, http: Option<HttpContext>) -> Self {
         Self {
             inner: TypedAwsEventStream::new(inner, route, http),

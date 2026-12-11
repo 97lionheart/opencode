@@ -146,6 +146,7 @@ fn normalize_tool_result(mut part: ToolResultPart, call: Option<&ToolCallPart>) 
 // Mid-Conversation Tool Updates (port of `packages/ai/src/tool-updates.ts`)
 // =============================================================================
 
+/// Tools update.
 pub fn tools_update(message: &Message) -> Option<&ToolChanges> {
     match message {
         Message::System(sys) => sys.tools.as_ref(),
@@ -153,6 +154,7 @@ pub fn tools_update(message: &Message) -> Option<&ToolChanges> {
     }
 }
 
+/// Adds tools.
 pub fn adds_tools(request: &Request) -> bool {
     request
         .messages
@@ -347,6 +349,7 @@ pub fn map_tool_updates(
 // Mid-Conversation Effort Updates (port of `packages/ai/src/effort-updates.ts`)
 // =============================================================================
 
+/// Effort update.
 pub fn effort_update(message: &Message) -> Option<&EffortPart> {
     match message {
         Message::System(sys) if sys.content.is_empty() && sys.tools.is_none() => {
@@ -356,11 +359,13 @@ pub fn effort_update(message: &Message) -> Option<&EffortPart> {
     }
 }
 
+/// Strip effort updates.
 pub fn strip_effort_updates(mut request: Request) -> Request {
     request.messages.retain(|m| effort_update(m).is_none());
     request
 }
 
+/// Apply effort updates.
 pub fn apply_effort_updates(request: Request, protocol: &dyn LanguageProtocol) -> Request {
     if protocol.supports_effort_updates(&request) {
         request

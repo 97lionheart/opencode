@@ -20,6 +20,7 @@ use crate::schema::media::MediaInfo;
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://api.meta.ai/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.meta.ai/v1";
 
 const ROUTE: MediaIdentity = MediaIdentity::new("meta-images", "Meta Images", "meta");
@@ -27,16 +28,22 @@ const ROUTE: MediaIdentity = MediaIdentity::new("meta-images", "Meta Images", "m
 /// Typed native options for Meta Images.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MetaImageOptions {
+    /// Size.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<String>,
+    /// Output format.
     #[serde(rename = "outputFormat", skip_serializing_if = "Option::is_none")]
     pub output_format: Option<String>,
+    /// Response format.
     #[serde(rename = "responseFormat", skip_serializing_if = "Option::is_none")]
     pub response_format: Option<String>,
+    /// Reasoning strength.
     #[serde(rename = "reasoningStrength", skip_serializing_if = "Option::is_none")]
     pub reasoning_strength: Option<String>,
+    /// Tool enablement.
     #[serde(rename = "toolEnablement", skip_serializing_if = "Option::is_none")]
     pub tool_enablement: Option<Map<String, Value>>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -50,8 +57,10 @@ impl From<MetaImageOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for meta images.
 pub struct MetaImagesProtocol;
 
+/// Construct the meta images wire `Api`.
 pub fn api() -> Api {
     Api::image("meta-images", Arc::new(MetaImagesProtocol))
 }

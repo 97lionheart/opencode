@@ -26,9 +26,13 @@ use crate::schema::options::{NativeOptions, deep_merge_json};
 use crate::transport::ExecutedResponse;
 use crate::transport::sse::{SseOptions, SseStream};
 
+/// Default base URL (`https://api.cartesia.ai`).
 pub const DEFAULT_BASE_URL: &str = "https://api.cartesia.ai";
+/// API version constant.
 pub const API_VERSION: &str = "2026-08-14";
+/// Bytes path constant.
 pub const BYTES_PATH: &str = "/tts/bytes";
+/// SSE path constant.
 pub const SSE_PATH: &str = "/tts/sse";
 const DEFAULT_SAMPLE_RATE: u32 = 44100;
 const DEFAULT_BIT_RATE: u32 = 128000;
@@ -36,36 +40,46 @@ const DEFAULT_BIT_RATE: u32 = 128000;
 /// Typed provider-native options for Cartesia Speech; unknown keys pass through unchanged.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CartesiaSpeechOptions {
+    /// Sample rate.
     #[serde(rename = "sampleRate", skip_serializing_if = "Option::is_none")]
     pub sample_rate: Option<u32>,
+    /// Bit rate.
     #[serde(rename = "bitRate", skip_serializing_if = "Option::is_none")]
     pub bit_rate: Option<u32>,
+    /// Encoding.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub encoding: Option<String>,
+    /// Generation config.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub generation_config: Option<Value>,
+    /// Pronunciation dict ID.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pronunciation_dict_id: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
 
 impl CartesiaSpeechOptions {
+    /// Set sample rate.
     pub fn sample_rate(mut self, rate: u32) -> Self {
         self.sample_rate = Some(rate);
         self
     }
 
+    /// Set bit rate.
     pub fn bit_rate(mut self, rate: u32) -> Self {
         self.bit_rate = Some(rate);
         self
     }
 
+    /// Set encoding.
     pub fn encoding(mut self, encoding: impl Into<String>) -> Self {
         self.encoding = Some(encoding.into());
         self
     }
 
+    /// Set extra.
     pub fn extra(mut self, key: impl Into<String>, value: impl Into<Value>) -> Self {
         self.extra.insert(key.into(), value.into());
         self
@@ -81,6 +95,7 @@ impl From<CartesiaSpeechOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for cartesia speech.
 #[derive(Debug, Default)]
 pub struct CartesiaSpeechProtocol;
 

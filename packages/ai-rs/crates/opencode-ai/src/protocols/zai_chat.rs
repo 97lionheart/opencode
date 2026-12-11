@@ -16,6 +16,7 @@ use crate::transport::ExecutedResponse;
 
 const ADAPTER: &str = "zai-chat";
 
+/// Typed `native` option keys mapped by this protocol.
 pub const NATIVE_KEYS: &[&str] = &[
     // Inherited OpenAI Chat keys
     "store",
@@ -137,6 +138,7 @@ impl<'a> ZaiChatOptions<'a> {
     }
 }
 
+/// Default compatibility flags for Z.AI chat.
 pub fn compatibility() -> Compatibility {
     Compatibility {
         max_tokens_field: Some(MaxTokensField::MaxTokens),
@@ -146,6 +148,7 @@ pub fn compatibility() -> Compatibility {
     }
 }
 
+/// Default capability flags for Z.AI chat.
 pub fn capabilities() -> Capabilities {
     Capabilities {
         strict_tools: Some(false),
@@ -153,8 +156,10 @@ pub fn capabilities() -> Capabilities {
     }
 }
 
+/// Wire protocol implementation for Z.AI chat.
 pub struct ZaiChatProtocol;
 
+/// Construct the Z.AI chat wire `Api`.
 pub fn api() -> Api {
     Api::language("chat-completions", Arc::new(ZaiChatProtocol)).with(|o| {
         o.capabilities = capabilities();

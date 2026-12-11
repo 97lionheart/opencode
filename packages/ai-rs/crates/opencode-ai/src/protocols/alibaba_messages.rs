@@ -48,8 +48,10 @@ impl<'a> AlibabaMessagesOptions<'a> {
     }
 }
 
+/// Wire protocol implementation for alibaba messages.
 pub struct AlibabaMessagesProtocol;
 
+/// Construct the alibaba messages wire `Api`.
 pub fn api() -> Api {
     Api::language("messages", Arc::new(AlibabaMessagesProtocol)).with(|o| {
         o.capabilities = Capabilities {

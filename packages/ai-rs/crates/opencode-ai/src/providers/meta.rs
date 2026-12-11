@@ -9,21 +9,28 @@ use crate::provider::{AuthSource, Model, ModelDefinition, Provider};
 use crate::schema::options::{Capabilities, Compatibility, MaxTokensField};
 use crate::schema::tools::ToolDefinition;
 
+/// Default base URL (`https://api.meta.ai/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.meta.ai/v1";
 
 /// Approximate user location for Meta's hosted `web_search` tool.
 #[derive(Debug, Clone, Default)]
 pub struct UserLocation {
+    /// City.
     pub city: Option<String>,
+    /// Region.
     pub region: Option<String>,
+    /// Country.
     pub country: Option<String>,
+    /// Timezone.
     pub timezone: Option<String>,
 }
 
 /// Options for Meta's hosted `web_search` tool.
 #[derive(Debug, Clone, Default)]
 pub struct WebSearchOptions {
+    /// Search context size.
     pub search_context_size: Option<String>,
+    /// User location.
     pub user_location: Option<UserLocation>,
 }
 
@@ -69,11 +76,17 @@ pub fn web_search(options: WebSearchOptions) -> ToolDefinition {
 /// Options for Meta's hosted `image_generation` tool (Muse Image over Responses).
 #[derive(Debug, Clone, Default)]
 pub struct ImageGenerationOptions {
+    /// Size.
     pub size: Option<String>,
+    /// Output format.
     pub output_format: Option<String>,
+    /// Reasoning strength.
     pub reasoning_strength: Option<String>,
+    /// Enable image search.
     pub enable_image_search: Option<bool>,
+    /// Enable web search.
     pub enable_web_search: Option<bool>,
+    /// Enable shell.
     pub enable_shell: Option<bool>,
 }
 

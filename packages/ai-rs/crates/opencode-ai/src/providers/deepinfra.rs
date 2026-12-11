@@ -4,6 +4,7 @@ use crate::protocols::openai_chat;
 use crate::provider::{AuthSource, Provider};
 use crate::schema::options::{Capabilities, Compatibility, MaxTokensField};
 
+/// Default base URL (`https://api.deepinfra.com/v1/openai`).
 pub const DEFAULT_BASE_URL: &str = "https://api.deepinfra.com/v1/openai";
 
 static PROVIDER: std::sync::LazyLock<Provider> =

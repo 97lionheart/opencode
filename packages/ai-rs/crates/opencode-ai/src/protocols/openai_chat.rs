@@ -44,6 +44,7 @@ use crate::transport::sse::{SseOptions, SseStream};
 const ADAPTER: &str = "openai-chat";
 const RESERVED_REASONING_FIELDS: &[&str] = &["role", "content", "refusal", "tool_calls"];
 
+/// Typed `native` option keys mapped by this protocol.
 pub const NATIVE_KEYS: &[&str] = &[
     "store",
     "metadata",
@@ -78,8 +79,11 @@ pub(crate) struct EncodeOptions {
 /// (OpenRouter, DigitalOcean, Venice, Groq).
 #[derive(Default)]
 pub struct LoweringHooks<'a> {
+    /// Enable cache control.
     pub enable_cache_control: bool,
+    /// Explicit cache.
     pub explicit_cache: Option<ExplicitCacheCapability>,
+    /// Assistant transform.
     pub assistant_transform: Option<AssistantTransform<'a>>,
 }
 
@@ -1376,6 +1380,7 @@ enum ReasoningTextState {
     Seen,
 }
 
+/// Parser state.
 pub struct ParserState {
     metadata_key: String,
     configured_reasoning_field: Option<String>,
@@ -1401,6 +1406,7 @@ pub struct ParserState {
 }
 
 impl ParserState {
+    /// From request.
     pub fn from_request(request: &Request) -> Self {
         Self {
             metadata_key: request.model.metadata_key().to_owned(),
@@ -1431,10 +1437,12 @@ impl ParserState {
         }
     }
 
+    /// Return latest tool index.
     pub fn latest_tool_index(&self) -> Option<usize> {
         self.latest_tool_index
     }
 
+    /// Return tool ID at.
     pub fn tool_id_at(&self, index: usize) -> Option<&str> {
         self.tools
             .get(&index)
@@ -1442,6 +1450,7 @@ impl ParserState {
             .or_else(|| self.pending_tools.get(&index).and_then(|p| p.id.as_deref()))
     }
 
+    /// Set step.
     pub fn step(&mut self, raw: &Value, raw_str: &str) -> Result<Vec<StreamEvent>> {
         let obj = raw.as_object().ok_or_else(|| {
             AiError::invalid_output(
@@ -1981,6 +1990,7 @@ impl ParserState {
         out
     }
 
+    /// Set finalize.
     pub fn finalize(&mut self) -> Result<Vec<StreamEvent>> {
         if self.finalized {
             return Ok(Vec::new());

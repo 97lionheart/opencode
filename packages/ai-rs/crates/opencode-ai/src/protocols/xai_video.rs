@@ -21,10 +21,15 @@ use crate::schema::media::{MediaAsset, MediaInfo, MediaKind};
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://api.x.ai/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.x.ai/v1";
+/// Default endpoint path (`/videos/generations`).
 pub const PATH: &str = "/videos/generations";
+/// Edit path constant.
 pub const EDIT_PATH: &str = "/videos/edits";
+/// Extend path constant.
 pub const EXTEND_PATH: &str = "/videos/extensions";
+/// Status path constant.
 pub const STATUS_PATH: &str = "/videos";
 
 const ROUTE: MediaIdentity = MediaIdentity::new("xai-video", "xAI Video", "xai");
@@ -46,12 +51,16 @@ const FAILURES: &[(&str, FailureKind)] = &[
 /// Typed native options for xAI Video.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct XaiVideoOptions {
+    /// Mode.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mode: Option<String>,
+    /// Video.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub video: Option<Value>,
+    /// Reference audios.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reference_audios: Option<Vec<Value>>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -65,8 +74,10 @@ impl From<XaiVideoOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for xAI video.
 pub struct XaiVideoProtocol;
 
+/// Construct the xAI video wire `Api`.
 pub fn api() -> Api {
     Api::video("xai-video", Arc::new(XaiVideoProtocol))
 }

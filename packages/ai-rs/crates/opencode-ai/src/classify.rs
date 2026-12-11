@@ -258,6 +258,7 @@ pub fn provider_codes_from_value(value: &Value) -> Vec<String> {
     out
 }
 
+/// Provider codes from str.
 pub fn provider_codes_from_str(text: &str) -> Vec<String> {
     serde_json::from_str::<Value>(text)
         .map(|v| provider_codes_from_value(&v))
@@ -311,6 +312,7 @@ pub fn provider_error_message(body: &str) -> Option<String> {
     None
 }
 
+/// Return whether context overflow message.
 pub fn is_context_overflow_message(message: &str) -> bool {
     if OVERFLOW_EXCLUSIONS
         .as_ref()
@@ -427,12 +429,19 @@ pub fn parse_rate_limit_details(
 /// Inputs to [`classify_provider_failure`].
 #[derive(Debug, Clone)]
 pub struct ProviderFailureInput {
+    /// Human-readable message.
     pub message: String,
+    /// HTTP status code or job state.
     pub status: Option<u16>,
+    /// Raw body.
     pub raw_body: Option<String>,
+    /// Data.
     pub data: Option<Value>,
+    /// HTTP transport overrides (headers, query parameters, timeouts, TLS, raw body overlay).
     pub http: Option<HttpContext>,
+    /// Suggested retry delay in milliseconds, when supplied by the provider.
     pub retry_after_ms: Option<u64>,
+    /// Parsed rate-limit headers from the HTTP response, when available.
     pub rate_limit: Option<HttpRateLimitDetails>,
 }
 

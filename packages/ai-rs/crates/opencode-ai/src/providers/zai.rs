@@ -5,6 +5,7 @@
 use crate::protocols::zai_chat;
 use crate::provider::{AuthSource, Model, ModelDefinition, Provider};
 
+/// Default base URL (`https://api.z.ai/api/paas/v4`).
 pub const DEFAULT_BASE_URL: &str = "https://api.z.ai/api/paas/v4";
 
 /// Build the Z.AI standard provider reading `ZAI_API_KEY` lazily on each request.

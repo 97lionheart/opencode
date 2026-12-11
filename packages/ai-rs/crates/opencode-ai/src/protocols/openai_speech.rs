@@ -23,7 +23,9 @@ use crate::schema::options::{NativeOptions, deep_merge_json};
 use crate::transport::ExecutedResponse;
 use crate::transport::sse::{SseOptions, SseStream};
 
+/// Default base URL (`https://api.openai.com/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.openai.com/v1";
+/// Default endpoint path (`/audio/speech`).
 pub const PATH: &str = "/audio/speech";
 const PCM_SAMPLE_RATE: u32 = 24000;
 const FORMATS: &[&str] = &["mp3", "opus", "aac", "flac", "wav", "pcm"];
@@ -31,18 +33,22 @@ const FORMATS: &[&str] = &["mp3", "opus", "aac", "flac", "wav", "pcm"];
 /// Typed provider-native options for OpenAI Speech; unknown keys pass through unchanged.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct OpenAiSpeechOptions {
+    /// Stream format.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stream_format: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
 
 impl OpenAiSpeechOptions {
+    /// Set stream format.
     pub fn stream_format(mut self, format: impl Into<String>) -> Self {
         self.stream_format = Some(format.into());
         self
     }
 
+    /// Set extra.
     pub fn extra(mut self, key: impl Into<String>, value: impl Into<Value>) -> Self {
         self.extra.insert(key.into(), value.into());
         self
@@ -58,6 +64,7 @@ impl From<OpenAiSpeechOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for OpenAI speech.
 #[derive(Debug, Default)]
 pub struct OpenAiSpeechProtocol;
 

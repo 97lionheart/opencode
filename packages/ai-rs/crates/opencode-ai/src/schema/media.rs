@@ -12,20 +12,27 @@ use crate::error::{AiError, Result};
 use crate::schema::options::NativeMetadata;
 use crate::transport::HttpMiddleware;
 
+/// Octet stream constant.
 pub const OCTET_STREAM: &str = "application/octet-stream";
 
 /// Coarse media category derived from a MIME type (mirrors `Media.kindOf` in TS).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum MediaKind {
+    /// Image variant.
     Image,
+    /// Video variant.
     Video,
+    /// Audio variant.
     Audio,
+    /// Document variant.
     Document,
+    /// Other variant.
     Other,
 }
 
 impl MediaKind {
+    /// Return the canonical string representation.
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Image => "image",
@@ -36,6 +43,7 @@ impl MediaKind {
         }
     }
 
+    /// From media type.
     pub fn from_media_type(media_type: &str) -> Self {
         kind_of(media_type)
     }
@@ -62,18 +70,25 @@ pub fn kind_of(media_type: &str) -> MediaKind {
 /// Container-independent facts about a media payload.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct MediaInfo {
+    /// Width.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub width: Option<u32>,
+    /// Height.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub height: Option<u32>,
+    /// Duration seconds.
     #[serde(rename = "durationSeconds", skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<f64>,
+    /// Sample rate.
     #[serde(rename = "sampleRate", skip_serializing_if = "Option::is_none")]
     pub sample_rate: Option<u32>,
+    /// Channels.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub channels: Option<u32>,
+    /// Encoding.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub encoding: Option<String>,
+    /// Requested output audio or data format.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub format: Option<String>,
 }
@@ -83,7 +98,9 @@ pub struct MediaInfo {
 pub struct InlineMedia {
     /// Lowercased MIME type.
     pub media_type: String,
+    /// Base64.
     pub base64: String,
+    /// Data URL.
     pub data_url: String,
 }
 
@@ -119,18 +136,27 @@ impl Clone for AssetRuntime {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
 pub enum MediaSource {
+    /// Bytes variant.
     Bytes {
+        /// Data.
         #[serde(with = "bytes_as_base64")]
         data: Bytes,
     },
+    /// Base64 variant.
     Base64 {
+        /// Data.
         data: String,
     },
+    /// URL variant.
     Url {
+        /// Target URL of the request or resource.
         url: String,
     },
+    /// Ref variant.
     Ref {
+        /// Canonical provider identifier.
         provider: String,
+        /// Unique identifier.
         id: String,
     },
 }
@@ -141,14 +167,18 @@ pub enum MediaSource {
 /// (never serialized into JSON) and bound to the origin of the URL they were issued for.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct MediaAsset {
+    /// IANA media (MIME) type.
     #[serde(rename = "mediaType")]
     pub media_type: String,
+    /// Backing media source (bytes, base64, URL, or provider reference).
     pub source: MediaSource,
     /// Epoch milliseconds after which a `Url` source expires (matches TS `Media.Source.Url.expiresAt`).
     #[serde(rename = "expiresAt", skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<u64>,
+    /// Optional media metadata such as dimensions or audio encoding.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub info: Option<Box<MediaInfo>>,
+    /// Provider-native options or metadata (unknown keys pass through unchanged).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub native: Option<NativeMetadata>,
     #[serde(skip)]
@@ -180,8 +210,11 @@ impl fmt::Debug for MediaAsset {
 /// Plain inputs accepted by [`MediaAsset::make`] and [`MediaAsset::image`].
 #[derive(Debug, Clone)]
 pub enum MediaAssetInput {
+    /// Asset variant.
     Asset(Box<MediaAsset>),
+    /// Bytes variant.
     Bytes(Bytes),
+    /// Str variant.
     Str(String),
 }
 
@@ -241,6 +274,7 @@ impl MediaAsset {
         }
     }
 
+    /// Bytes.
     pub fn bytes(data: impl Into<Bytes>, media_type: impl Into<String>) -> Self {
         Self::new_inner(
             MediaSource::Bytes { data: data.into() },
@@ -264,6 +298,7 @@ impl MediaAsset {
         Self::bytes_opt(data, media_type)
     }
 
+    /// Base64.
     pub fn base64(data: impl Into<String>, media_type: impl Into<String>) -> Self {
         Self::new_inner(
             MediaSource::Base64 { data: data.into() },
@@ -272,6 +307,7 @@ impl MediaAsset {
         )
     }
 
+    /// URL.
     pub fn url(url: impl Into<String>, media_type: impl Into<String>) -> Self {
         Self::new_inner(
             MediaSource::Url { url: url.into() },
@@ -303,6 +339,7 @@ impl MediaAsset {
         asset
     }
 
+    /// Provider ref.
     pub fn provider_ref(
         provider: impl Into<String>,
         id: impl Into<String>,
@@ -330,10 +367,12 @@ impl MediaAsset {
         )
     }
 
+    /// Return info.
     pub fn info(&self) -> Option<&MediaInfo> {
         self.info.as_deref()
     }
 
+    /// Return native.
     pub fn native(&self) -> Option<&NativeMetadata> {
         self.native.as_ref()
     }
@@ -379,16 +418,19 @@ impl MediaAsset {
         Ok(Self::bytes_opt(data, detected))
     }
 
+    /// Return a copy with updated info.
     pub fn with_info(mut self, info: MediaInfo) -> Self {
         self.info = Some(Box::new(info));
         self
     }
 
+    /// Return a copy with updated native.
     pub fn with_native(mut self, native: NativeMetadata) -> Self {
         self.native = Some(native);
         self
     }
 
+    /// Return a copy with updated expires at.
     pub fn with_expires_at(mut self, expires_at: u64) -> Self {
         self.expires_at = Some(expires_at);
         self
@@ -444,6 +486,7 @@ impl MediaAsset {
         self
     }
 
+    /// Return kind.
     pub fn kind(&self) -> MediaKind {
         kind_of(&self.media_type)
     }
@@ -504,7 +547,7 @@ impl MediaAsset {
         Some(Self::base64(payload, media_type))
     }
 
-    /// Parse a `data:<mime>;base64,<data>` URL, failing with [`AiErrorReason::InvalidRequest`] if malformed.
+    /// Parse a `data:<mime>;base64,<data>` URL, failing with [`AiErrorReason::InvalidRequest`](crate::AiErrorReason::InvalidRequest) if malformed.
     pub fn parse_data_url(data_url: &str) -> Result<Self> {
         Self::from_data_url(data_url).ok_or_else(|| {
             AiError::invalid_request("Media data URLs must contain a MIME type and base64 data")

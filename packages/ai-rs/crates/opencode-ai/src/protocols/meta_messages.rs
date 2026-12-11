@@ -18,8 +18,10 @@ use crate::transport::ExecutedResponse;
 
 const ADAPTER: &str = "meta-messages";
 
+/// Wire protocol implementation for meta messages.
 pub struct MetaMessagesProtocol;
 
+/// Construct the meta messages wire `Api`.
 pub fn api() -> Api {
     Api::language("messages", Arc::new(MetaMessagesProtocol)).with(|o| {
         o.capabilities = Capabilities {

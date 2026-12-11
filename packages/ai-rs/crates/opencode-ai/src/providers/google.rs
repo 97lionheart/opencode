@@ -1,13 +1,15 @@
 //! Google AI Studio provider (`google::provider()`).
 //!
 //! Default language API is Gemini GenerateContent (`"generate-content"`); pass
-//! `ModelDefinition::api("interactions")` (or use [`interactions`]) to select the
+//! `ModelDefinition::api("interactions")` to select the
 //! Google Interactions API (`"interactions"`).
 
 use crate::protocols::{gemini, google_interactions};
 use crate::provider::{AuthSource, Provider};
 
+/// Default base URL.
 pub const DEFAULT_BASE_URL: &str = gemini::DEFAULT_BASE_URL;
+/// Environment variables checked in order for API key authentication.
 pub const API_KEY_ENV_VARS: &[&str] = &[
     "GOOGLE_GENERATIVE_AI_API_KEY",
     "GEMINI_API_KEY",
@@ -21,6 +23,7 @@ pub use crate::protocols::google_speech::GoogleSpeechOptions;
 #[cfg(feature = "transcription")]
 pub use crate::protocols::google_transcription::GoogleTranscriptionOptions;
 
+/// Create the google provider with default settings.
 pub fn provider() -> Provider {
     let mut builder = Provider::builder("google")
         .base_url(DEFAULT_BASE_URL)

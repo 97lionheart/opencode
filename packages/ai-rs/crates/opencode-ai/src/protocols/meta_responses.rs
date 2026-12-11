@@ -382,8 +382,10 @@ fn attach_annotations(
         .collect())
 }
 
+/// Wire protocol implementation for meta responses.
 pub struct MetaResponsesProtocol;
 
+/// Construct the meta responses wire `Api`.
 pub fn api() -> Api {
     Api::language("responses", Arc::new(MetaResponsesProtocol))
 }

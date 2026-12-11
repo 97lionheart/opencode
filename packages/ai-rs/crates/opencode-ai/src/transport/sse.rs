@@ -14,8 +14,11 @@ const UTF8_BOM: [u8; 3] = [0xEF, 0xBB, 0xBF];
 /// One parsed SSE event.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SseEvent {
+    /// Event.
     pub event: String,
+    /// Data.
     pub data: String,
+    /// Unique identifier.
     pub id: Option<String>,
 }
 
@@ -75,6 +78,7 @@ pub struct SseDecoder {
 }
 
 impl SseDecoder {
+    /// Create a new `SseDecoder`.
     pub fn new(options: SseOptions) -> Self {
         Self {
             options,
@@ -346,6 +350,7 @@ impl<S> SseStream<S>
 where
     S: Stream<Item = Result<Bytes>> + Send + 'static,
 {
+    /// Create a new `SseStream`.
     pub fn new(inner: S, options: SseOptions) -> Self {
         Self {
             inner: Box::pin(inner),

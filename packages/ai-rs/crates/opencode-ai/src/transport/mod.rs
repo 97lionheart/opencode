@@ -42,7 +42,9 @@ pub use ws_trait::{
     WebSocketHandshake, WebSocketOptions, WebSocketSink, WebSocketStream,
 };
 
+/// Boxed `Send` future returned across async trait boundaries.
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+/// Boxed asynchronous byte stream for HTTP response bodies.
 pub type BodyStream =
     Pin<Box<dyn Stream<Item = std::result::Result<Bytes, TransportError>> + Send>>;
 
@@ -50,12 +52,16 @@ pub type BodyStream =
 #[derive(Debug, Clone, thiserror::Error)]
 #[error("{message}")]
 pub struct TransportError {
+    /// Human-readable message.
     pub message: String,
+    /// Provider or transport error code, when reported.
     pub code: Option<String>,
+    /// Is timeout.
     pub is_timeout: bool,
 }
 
 impl TransportError {
+    /// Create a new `TransportError`.
     pub fn new(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),
@@ -64,11 +70,13 @@ impl TransportError {
         }
     }
 
+    /// Return a copy with updated code.
     pub fn with_code(mut self, code: impl Into<String>) -> Self {
         self.code = Some(code.into());
         self
     }
 
+    /// Timeout.
     pub fn timeout(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),
@@ -81,14 +89,18 @@ impl TransportError {
 /// Prepared outbound HTTP request.
 #[derive(Debug, Clone)]
 pub struct HttpRequest {
+    /// Method.
     pub method: String,
+    /// Target URL of the request or resource.
     pub url: String,
     /// Lowercase header names.
     pub headers: BTreeMap<String, String>,
+    /// Raw response or request body payload, when available.
     pub body: Option<Bytes>,
 }
 
 impl HttpRequest {
+    /// Create a new `HttpRequest`.
     pub fn new(method: impl Into<String>, url: impl Into<String>) -> Self {
         Self {
             method: method.into(),
@@ -98,6 +110,7 @@ impl HttpRequest {
         }
     }
 
+    /// Set set header.
     pub fn set_header(&mut self, name: impl Into<String>, value: impl Into<String>) {
         self.headers
             .insert(name.into().to_ascii_lowercase(), value.into());
@@ -106,13 +119,16 @@ impl HttpRequest {
 
 /// Streaming HTTP response returned by a [`Transport`].
 pub struct HttpResponse {
+    /// HTTP status code or job state.
     pub status: u16,
     /// Lowercase header names.
     pub headers: BTreeMap<String, String>,
+    /// Raw response or request body payload, when available.
     pub body: BodyStream,
 }
 
 impl HttpResponse {
+    /// Return header.
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers
             .get(&name.to_ascii_lowercase())
@@ -146,6 +162,7 @@ impl std::fmt::Debug for HttpResponse {
 
 /// Pluggable HTTP transport seam. Production uses `ReqwestTransport`; tests use `opencode-ai-replay`.
 pub trait Transport: Send + Sync {
+    /// Return send.
     fn send(
         &self,
         request: HttpRequest,
@@ -154,6 +171,7 @@ pub trait Transport: Send + Sync {
 
 /// Composable HTTP middleware applied around every provider request.
 pub trait HttpMiddleware: Send + Sync + 'static {
+    /// Return handle.
     fn handle(
         &self,
         request: HttpRequest,
@@ -170,6 +188,7 @@ pub struct Next {
 }
 
 impl Next {
+    /// Run.
     pub fn run(
         self,
         request: HttpRequest,
@@ -216,19 +235,25 @@ pub type TimedBodyStream = Pin<Box<dyn Stream<Item = Result<Bytes>> + Send>>;
 
 /// Checked HTTP response whose status is `< 400` and whose body enforces chunk/total timeouts.
 pub struct ExecutedResponse {
+    /// Target URL of the request or resource.
     pub url: String,
+    /// HTTP status code or job state.
     pub status: u16,
+    /// HTTP headers associated with the request or response.
     pub headers: BTreeMap<String, String>,
+    /// Raw response or request body payload, when available.
     pub body: TimedBodyStream,
 }
 
 impl ExecutedResponse {
+    /// Return header.
     pub fn header(&self, name: &str) -> Option<&str> {
         self.headers
             .get(&name.to_ascii_lowercase())
             .map(String::as_str)
     }
 
+    /// Return HTTP context.
     pub fn http_context(&self) -> HttpContext {
         HttpContext {
             url: self.url.clone(),
@@ -271,6 +296,7 @@ pub struct RequestExecutor {
 }
 
 impl RequestExecutor {
+    /// Create a new `RequestExecutor`.
     pub fn new(transport: Arc<dyn Transport>, middlewares: Vec<Arc<dyn HttpMiddleware>>) -> Self {
         Self {
             transport,
@@ -278,6 +304,7 @@ impl RequestExecutor {
         }
     }
 
+    /// Return execute.
     pub async fn execute(
         &self,
         request: HttpRequest,

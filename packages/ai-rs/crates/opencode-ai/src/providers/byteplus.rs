@@ -2,6 +2,7 @@
 
 use crate::provider::{AuthSource, Provider};
 
+/// Default base URL.
 pub const DEFAULT_BASE_URL: &str = crate::protocols::seedance_video::BYTEPLUS_BASE_URL;
 
 /// Build the BytePlus ModelArk provider targeting `https://ark.ap-southeast.bytepluses.com/api/v3` with `BYTEPLUS_API_KEY`.

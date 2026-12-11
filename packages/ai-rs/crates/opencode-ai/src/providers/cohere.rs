@@ -10,7 +10,9 @@ use crate::protocols::{cohere_chat, openai_chat};
 use crate::provider::{AuthSource, Provider};
 use crate::schema::options::{Capabilities, Compatibility, MaxTokensField};
 
+/// Default base URL.
 pub const DEFAULT_BASE_URL: &str = cohere_chat::DEFAULT_BASE_URL;
+/// Default base URL (`https://api.cohere.ai/compatibility/v1`).
 pub const COMPATIBILITY_BASE_URL: &str = "https://api.cohere.ai/compatibility/v1";
 
 /// Build the Cohere provider reading `COHERE_API_KEY` lazily on each request.
@@ -34,6 +36,7 @@ static PROVIDER: LazyLock<Provider> = LazyLock::new(|| {
         .build_builtin()
 });
 
+/// Create the cohere provider with default settings.
 pub fn provider() -> Provider {
     PROVIDER.clone()
 }

@@ -24,6 +24,7 @@ use crate::provider::{AuthSource, Model, ModelDefinition, Provider};
 use crate::schema::options::{Capabilities, Compatibility};
 use crate::schema::request::Request;
 
+/// Default base URL (`https://ai-gateway.vercel.sh/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://ai-gateway.vercel.sh/v1";
 
 const MESSAGES_NATIVE_KEYS: &[&str] = &[
@@ -329,6 +330,7 @@ static PROVIDER: LazyLock<Provider> = LazyLock::new(|| {
         .build_builtin()
 });
 
+/// Create the vercel AI gateway provider with default settings.
 pub fn provider() -> Provider {
     PROVIDER.clone()
 }
@@ -347,7 +349,7 @@ fn select_api(model_id: &str) -> &'static str {
     }
 }
 
-/// Build a model on `provider` using [`select_api`] to pick the best Gateway API for `model_id`.
+/// Build a model on `provider`, automatically picking the best Gateway API for `model_id`.
 pub fn model_for(provider: &Provider, model_id: impl Into<String>) -> Model {
     let id = model_id.into();
     let api_name = select_api(&id);

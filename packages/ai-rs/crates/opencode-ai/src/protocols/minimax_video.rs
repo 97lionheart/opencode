@@ -23,8 +23,11 @@ use crate::schema::media::{MediaAsset, MediaInfo, MediaKind};
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://api.minimax.io`).
 pub const DEFAULT_BASE_URL: &str = "https://api.minimax.io";
+/// Default endpoint path (`/v2/video_generation`).
 pub const PATH: &str = "/v2/video_generation";
+/// Status path constant.
 pub const STATUS_PATH: &str = "/v2/query/video_generation";
 
 const ROUTE: MediaIdentity = MediaIdentity::new("minimax-video", "MiniMax Video", "minimax");
@@ -52,12 +55,16 @@ const INSUFFICIENT_BALANCE: i64 = 1008;
 /// Typed native options for MiniMax Video.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MiniMaxVideoOptions {
+    /// Extra config.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extra_config: Option<Value>,
+    /// Response format.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub response_format: Option<String>,
+    /// Callback URL.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub callback_url: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -71,8 +78,10 @@ impl From<MiniMaxVideoOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for mini max video.
 pub struct MiniMaxVideoProtocol;
 
+/// Construct the minimax video wire `Api`.
 pub fn api() -> Api {
     Api::video("minimax-video", Arc::new(MiniMaxVideoProtocol))
 }

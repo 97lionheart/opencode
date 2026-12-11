@@ -9,13 +9,16 @@ use crate::protocols::{openai_chat, system_one};
 use crate::provider::{AuthSource, Provider};
 use crate::schema::options::NativeOptions;
 
+/// Default base URL (`https://inference.baseten.co/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://inference.baseten.co/v1";
 
 /// Typed native options for Baseten System One decision requests; unknown keys pass through.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct BasetenDecisionOptions {
+    /// Max len.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_len: Option<u64>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }

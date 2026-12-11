@@ -46,10 +46,12 @@ impl Default for MultipartForm {
 }
 
 impl MultipartForm {
+    /// Create a new `MultipartForm`.
     pub fn new() -> Self {
         Self { parts: Vec::new() }
     }
 
+    /// Set add text.
     pub fn add_text(&mut self, name: impl Into<String>, value: impl Into<String>) {
         self.parts.push(Part::Text {
             name: name.into(),
@@ -57,6 +59,7 @@ impl MultipartForm {
         });
     }
 
+    /// Set add file.
     pub fn add_file(
         &mut self,
         name: impl Into<String>,

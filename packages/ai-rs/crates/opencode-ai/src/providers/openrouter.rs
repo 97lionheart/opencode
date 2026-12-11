@@ -27,6 +27,7 @@ use crate::schema::options::Capabilities;
 use crate::schema::request::Request;
 use crate::transport::ExecutedResponse;
 
+/// Default base URL (`https://openrouter.ai/api/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://openrouter.ai/api/v1";
 
 const OPENROUTER_CHAT_NATIVE_KEYS: &[&str] = &[
@@ -239,6 +240,7 @@ static PROVIDER: LazyLock<Provider> = LazyLock::new(|| {
         .build_builtin()
 });
 
+/// Create the openrouter provider with default settings.
 pub fn provider() -> Provider {
     PROVIDER.clone()
 }

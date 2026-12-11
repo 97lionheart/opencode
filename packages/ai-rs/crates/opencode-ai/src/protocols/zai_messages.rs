@@ -35,8 +35,10 @@ impl<'a> ZaiMessagesOptions<'a> {
     }
 }
 
+/// Wire protocol implementation for Z.AI messages.
 pub struct ZaiMessagesProtocol;
 
+/// Construct the Z.AI messages wire `Api`.
 pub fn api() -> Api {
     Api::language("messages", Arc::new(ZaiMessagesProtocol)).with(|o| {
         o.capabilities = Capabilities {

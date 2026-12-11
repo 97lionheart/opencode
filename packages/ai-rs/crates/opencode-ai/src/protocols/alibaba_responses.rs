@@ -19,6 +19,7 @@ use crate::transport::ExecutedResponse;
 
 const ADAPTER: &str = "alibaba-responses";
 
+/// Typed `native` option keys mapped by this protocol.
 pub const NATIVE_KEYS: &[&str] = &[
     // Inherited Open Responses keys
     "store",
@@ -190,8 +191,10 @@ fn is_web_extractor_item(item: &Map<String, Value>) -> bool {
         && item.get("goal").is_none_or(Value::is_string)
 }
 
+/// Wire protocol implementation for alibaba responses.
 pub struct AlibabaResponsesProtocol;
 
+/// Construct the alibaba responses wire `Api`.
 pub fn api() -> Api {
     Api::language("responses", Arc::new(AlibabaResponsesProtocol))
 }

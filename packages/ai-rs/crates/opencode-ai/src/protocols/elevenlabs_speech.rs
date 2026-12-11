@@ -23,30 +23,39 @@ use crate::protocols::speech_common::{
 use crate::schema::options::{NativeOptions, deep_merge_json};
 use crate::transport::ExecutedResponse;
 
+/// Default base URL (`https://api.elevenlabs.io`).
 pub const DEFAULT_BASE_URL: &str = "https://api.elevenlabs.io";
+/// Default endpoint path (`/v1/text-to-speech`).
 pub const PATH: &str = "/v1/text-to-speech";
 
 /// Typed provider-native options for ElevenLabs Speech; unknown keys pass through unchanged.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ElevenLabsSpeechOptions {
+    /// Output format.
     #[serde(rename = "outputFormat", skip_serializing_if = "Option::is_none")]
     pub output_format: Option<String>,
+    /// Voice settings.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub voice_settings: Option<Value>,
+    /// Best-effort deterministic sampling seed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<u64>,
+    /// Apply text normalization.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub apply_text_normalization: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
 
 impl ElevenLabsSpeechOptions {
+    /// Set output format.
     pub fn output_format(mut self, format: impl Into<String>) -> Self {
         self.output_format = Some(format.into());
         self
     }
 
+    /// Set extra.
     pub fn extra(mut self, key: impl Into<String>, value: impl Into<Value>) -> Self {
         self.extra.insert(key.into(), value.into());
         self
@@ -62,6 +71,7 @@ impl From<ElevenLabsSpeechOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for eleven labs speech.
 #[derive(Debug, Default)]
 pub struct ElevenLabsSpeechProtocol;
 

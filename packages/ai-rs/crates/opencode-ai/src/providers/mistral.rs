@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 use crate::protocols::mistral_chat;
 use crate::provider::{AuthSource, Provider};
 
+/// Default base URL.
 pub const DEFAULT_BASE_URL: &str = mistral_chat::DEFAULT_BASE_URL;
 
 /// Build the Mistral provider reading `MISTRAL_API_KEY` lazily on each request.
@@ -16,6 +17,7 @@ static PROVIDER: LazyLock<Provider> = LazyLock::new(|| {
         .build_builtin()
 });
 
+/// Create the mistral provider with default settings.
 pub fn provider() -> Provider {
     PROVIDER.clone()
 }

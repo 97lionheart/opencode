@@ -23,7 +23,9 @@ use crate::schema::media::{MediaAsset, MediaKind, MediaSource};
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://generativelanguage.googleapis.com/v1beta`).
 pub const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
+/// Default endpoint path (`/interactions`).
 pub const PATH: &str = "/interactions";
 
 const ROUTE: MediaIdentity = MediaIdentity::new(
@@ -69,16 +71,22 @@ const OFFICE_DOCUMENT_MIME_TYPES: &[&str] = &[
 /// Typed native options for Google Interactions Video.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct GoogleVideoOptions {
+    /// Previous interaction ID.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub previous_interaction_id: Option<String>,
+    /// Generation config.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub generation_config: Option<Value>,
+    /// Response format.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub response_format: Option<Value>,
+    /// Service tier.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub service_tier: Option<String>,
+    /// Webhook config.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub webhook_config: Option<Value>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -92,8 +100,10 @@ impl From<GoogleVideoOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for google interactions video.
 pub struct GoogleInteractionsVideoProtocol;
 
+/// Construct the google interactions video wire `Api`.
 pub fn api() -> Api {
     Api::video(
         "google-interactions-video",

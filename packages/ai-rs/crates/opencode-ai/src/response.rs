@@ -29,6 +29,7 @@ pub struct ResponseFold {
 }
 
 impl ResponseFold {
+    /// Create a new `ResponseFold`.
     pub fn new() -> Self {
         Self::default()
     }

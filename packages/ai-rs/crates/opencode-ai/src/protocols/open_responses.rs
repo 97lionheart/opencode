@@ -38,8 +38,10 @@ use crate::transport::sse::{SseOptions, SseStream};
 
 const ADAPTER: &str = "open-responses";
 const NAME: &str = "Open Responses";
+/// Default endpoint path (`/responses`).
 pub const PATH: &str = "/responses";
 
+/// Typed `native` option keys mapped by this protocol.
 pub const NATIVE_KEYS: &[&str] = &[
     "store",
     "metadata",
@@ -69,7 +71,9 @@ pub fn stateless_responses() -> NativeOptions {
 
 /// Definition of a hosted (provider-executed) Responses tool output item.
 pub struct HostedToolDef {
+    /// Item or tool name.
     pub name: &'static str,
+    /// Input payload or arguments.
     pub input: fn(&Map<String, Value>) -> Value,
 }
 
@@ -128,31 +132,38 @@ pub fn common_hosted_tool(item_type: &str) -> Option<HostedToolDef> {
 
 /// Extension points for provider-specific Responses dialects (e.g. xAI Responses).
 pub trait ProviderAdapter: Send + Sync {
+    /// Return ID.
     fn id(&self) -> &'static str {
         ADAPTER
     }
 
+    /// Return name.
     fn name(&self) -> &'static str {
         NAME
     }
 
+    /// Return lower media.
     fn lower_media(&self, _part: &MediaPart, _request: &Request) -> Option<Value> {
         None
     }
 
+    /// Return restore hosted tool item.
     fn restore_hosted_tool_item(&self, _item: &Value) -> Option<Value> {
         None
     }
 
+    /// Return hosted tool def.
     fn hosted_tool_def(&self, item_type: &str) -> Option<HostedToolDef> {
         common_hosted_tool(item_type)
     }
 
+    /// Return handle hosted tools.
     fn handle_hosted_tools(&self) -> bool {
         false
     }
 }
 
+/// Base adapter.
 pub struct BaseAdapter;
 impl ProviderAdapter for BaseAdapter {}
 
@@ -190,24 +201,40 @@ impl LanguageProtocol for OpenResponsesProtocol {
 // Options Resolution (lenient per field, matching open-responses-options.ts)
 // =============================================================================
 
+/// Typed provider options for resolved.
 #[derive(Debug, Default)]
 pub struct ResolvedOptions {
+    /// Store.
     pub store: Option<bool>,
+    /// Metadata.
     pub metadata: Option<Map<String, Value>>,
+    /// Safety identifier.
     pub safety_identifier: Option<String>,
+    /// Include obfuscation.
     pub include_obfuscation: Option<bool>,
+    /// Top logprobs.
     pub top_logprobs: Option<u64>,
+    /// Reasoning effort.
     pub reasoning_effort: Option<String>,
+    /// Reasoning summary.
     pub reasoning_summary: Option<String>,
+    /// Include.
     pub include: Option<Vec<String>>,
+    /// Text verbosity.
     pub text_verbosity: Option<String>,
+    /// Service tier.
     pub service_tier: Option<String>,
+    /// Truncation.
     pub truncation: Option<String>,
+    /// Allowed tools.
     pub allowed_tools: Option<(String, Vec<String>)>,
+    /// Max tool calls.
     pub max_tool_calls: Option<u64>,
+    /// Parallel tool calls.
     pub parallel_tool_calls: Option<bool>,
 }
 
+/// Resolve options.
 pub fn resolve_options(native: &NativeOptions) -> ResolvedOptions {
     let store = native.get("store").and_then(Value::as_bool);
     let metadata = native
@@ -305,6 +332,7 @@ pub fn resolve_options(native: &NativeOptions) -> ResolvedOptions {
 // Request Lowering
 // =============================================================================
 
+/// Encode request with adapter.
 pub fn encode_request_with_adapter(
     request: &Request,
     adapter: &dyn ProviderAdapter,
@@ -1012,6 +1040,7 @@ struct ActiveMessage {
     phase: Option<Option<String>>,
 }
 
+/// Parser state.
 pub struct ParserState {
     adapter: Arc<dyn ProviderAdapter>,
     metadata_key: String,
@@ -2313,6 +2342,7 @@ fn map_usage(
     })
 }
 
+/// Decode stream with adapter.
 pub fn decode_stream_with_adapter(
     request: &Request,
     response: ExecutedResponse,

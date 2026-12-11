@@ -18,6 +18,7 @@ use crate::schema::options::{Capabilities, ExplicitCacheCapability};
 use crate::schema::request::Request;
 use crate::transport::ExecutedResponse;
 
+/// Default base URL (`https://inference.do-ai.run/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://inference.do-ai.run/v1";
 
 struct DigitalOceanChatProtocol;
@@ -76,6 +77,7 @@ static PROVIDER: LazyLock<Provider> = LazyLock::new(|| {
         .build_builtin()
 });
 
+/// Create the digitalocean provider with default settings.
 pub fn provider() -> Provider {
     PROVIDER.clone()
 }

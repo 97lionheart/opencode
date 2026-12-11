@@ -19,7 +19,9 @@ use crate::schema::options::NativeOptions;
 
 const ID: &str = "google-decisions";
 const NAME: &str = "Google Decisions";
+/// Default base URL (`https://generativelanguage.googleapis.com/v1beta`).
 pub const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
+/// Default endpoint path (`/decisions`).
 pub const PATH: &str = "/decisions";
 
 /// Typed native options for Google `/decisions`; unknown keys pass through unchanged.
@@ -29,6 +31,7 @@ pub struct GoogleDecisionOptions {
     /// `"ultra_high"` applies to images only.
     #[serde(rename = "mediaResolution", skip_serializing_if = "Option::is_none")]
     pub media_resolution: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }

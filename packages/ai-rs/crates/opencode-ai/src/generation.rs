@@ -30,6 +30,7 @@ pub struct GenerationRoute<R> {
 }
 
 impl<R> GenerationRoute<R> {
+    /// Create a new `GenerationRoute`.
     pub fn new(
         status_fn: impl Fn() -> BoxFuture<'static, Result<GenerationStatus>> + Send + Sync + 'static,
         result_fn: impl Fn() -> BoxFuture<'static, Result<R>> + Send + Sync + 'static,
@@ -42,18 +43,22 @@ impl<R> GenerationRoute<R> {
         }
     }
 
+    /// Read the current status of a submitted asynchronous job.
     pub fn status(&self) -> BoxFuture<'static, Result<GenerationStatus>> {
         (self.status_fn)()
     }
 
+    /// Fetch the completed output of a finished asynchronous job.
     pub fn result(&self) -> BoxFuture<'static, Result<R>> {
         (self.result_fn)()
     }
 
+    /// Return has cancel.
     pub fn has_cancel(&self) -> bool {
         self.cancel_fn.is_some()
     }
 
+    /// Request cancellation of a submitted asynchronous job.
     pub fn cancel(&self) -> Option<BoxFuture<'static, Result<()>>> {
         self.cancel_fn.as_ref().map(|f| f())
     }
@@ -61,8 +66,11 @@ impl<R> GenerationRoute<R> {
 
 /// A generation `start` just submitted: its job ID, initial status, and route operations.
 pub struct StartedGeneration<R> {
+    /// Unique identifier.
     pub id: String,
+    /// HTTP status code or job state.
     pub status: GenerationStatus,
+    /// Route or protocol identifier where the failure occurred.
     pub route: GenerationRoute<R>,
 }
 

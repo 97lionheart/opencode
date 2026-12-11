@@ -28,12 +28,16 @@ use crate::transport::{BoxFuture, ExecutedResponse};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum TranscriptionTimestamps {
+    /// None variant.
     None,
+    /// Segment variant.
     Segment,
+    /// Word variant.
     Word,
 }
 
 impl TranscriptionTimestamps {
+    /// Return the canonical string representation.
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::None => "none",
@@ -46,11 +50,15 @@ impl TranscriptionTimestamps {
 /// Speaker-labelled or time-bounded transcript segment.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TranscriptionSegment {
+    /// Text content.
     pub text: String,
+    /// Start offset in seconds.
     #[serde(rename = "startSeconds")]
     pub start_seconds: f64,
+    /// End offset in seconds.
     #[serde(rename = "endSeconds")]
     pub end_seconds: f64,
+    /// Provider-assigned speaker label.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub speaker: Option<String>,
 }
@@ -58,13 +66,18 @@ pub struct TranscriptionSegment {
 /// Word-level transcript timing and optional diarization/confidence metadata.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TranscriptionWord {
+    /// Text content.
     pub text: String,
+    /// Start offset in seconds.
     #[serde(rename = "startSeconds")]
     pub start_seconds: f64,
+    /// End offset in seconds.
     #[serde(rename = "endSeconds")]
     pub end_seconds: f64,
+    /// Provider-assigned speaker label.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub speaker: Option<String>,
+    /// Model confidence score, when reported.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub confidence: Option<f64>,
 }
@@ -85,10 +98,12 @@ impl SpeakerCount {
         })
     }
 
+    /// Get.
     pub fn get(self) -> u32 {
         self.0.get()
     }
 
+    /// As non zero.
     pub fn as_non_zero(self) -> NonZeroU32 {
         self.0
     }
@@ -118,19 +133,30 @@ impl<'de> Deserialize<'de> for SpeakerCount {
 /// Normalized transcription request constructed with [`TranscriptionRequest::new`].
 #[derive(Debug, Clone)]
 pub struct TranscriptionRequest {
+    /// Target model selected from a configured provider.
     pub model: Model,
+    /// Audio asset payload.
     pub audio: MediaAsset,
+    /// BCP-47 or provider language identifier.
     pub language: Option<String>,
+    /// Text prompt describing the requested generation.
     pub prompt: Option<String>,
+    /// Timestamp granularity requested from the provider.
     pub timestamps: Option<TranscriptionTimestamps>,
+    /// Whether to enable speaker diarization.
     pub diarize: Option<bool>,
+    /// Expected or maximum speaker count for diarization.
     pub speakers: Option<SpeakerCount>,
+    /// Provider-native options or metadata (unknown keys pass through unchanged).
     pub native: NativeOptions,
+    /// HTTP transport overrides (headers, query parameters, timeouts, TLS, raw body overlay).
     pub http: HttpOptions,
+    /// Per-request credential override taking precedence over provider auth.
     pub api_key: Option<Secret>,
 }
 
 impl TranscriptionRequest {
+    /// Create a new `TranscriptionRequest`.
     pub fn new(model: Model, audio: MediaAsset) -> Self {
         Self {
             model,
@@ -146,46 +172,55 @@ impl TranscriptionRequest {
         }
     }
 
+    /// Set language.
     pub fn language(mut self, language: impl Into<String>) -> Self {
         self.language = Some(language.into());
         self
     }
 
+    /// Set prompt.
     pub fn prompt(mut self, prompt: impl Into<String>) -> Self {
         self.prompt = Some(prompt.into());
         self
     }
 
+    /// Set timestamps.
     pub fn timestamps(mut self, timestamps: TranscriptionTimestamps) -> Self {
         self.timestamps = Some(timestamps);
         self
     }
 
+    /// Set diarize.
     pub fn diarize(mut self, diarize: bool) -> Self {
         self.diarize = Some(diarize);
         self
     }
 
+    /// Set speakers.
     pub fn speakers(mut self, speakers: impl Into<SpeakerCount>) -> Self {
         self.speakers = Some(speakers.into());
         self
     }
 
+    /// Set native.
     pub fn native(mut self, native: impl Into<NativeOptions>) -> Self {
         self.native = native.into();
         self
     }
 
+    /// Set native entry.
     pub fn native_entry(mut self, key: impl Into<String>, value: impl Into<Value>) -> Self {
         self.native.insert(key.into(), value.into());
         self
     }
 
+    /// Set HTTP.
     pub fn http(mut self, http: HttpOptions) -> Self {
         self.http = http;
         self
     }
 
+    /// Set API key.
     pub fn api_key(mut self, key: impl Into<Secret>) -> Self {
         self.api_key = Some(key.into());
         self
@@ -195,17 +230,24 @@ impl TranscriptionRequest {
 /// Completed transcription response.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TranscriptionResponse {
+    /// Text content.
     pub text: String,
+    /// Timestamped or speaker-diarized transcript segments.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub segments: Option<Vec<TranscriptionSegment>>,
+    /// Word-level timestamps, when returned.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub words: Option<Vec<TranscriptionWord>>,
+    /// BCP-47 or provider language identifier.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+    /// Duration seconds.
     #[serde(rename = "durationSeconds", skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<f64>,
+    /// Token, modality, or billing usage reported by the provider.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub usage: Option<Usage>,
+    /// Provider-native options or metadata (unknown keys pass through unchanged).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub native: Option<NativeMetadata>,
 }
@@ -213,17 +255,24 @@ pub struct TranscriptionResponse {
 /// Terminal transcription stream event carrying the complete transcript.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TranscriptionFinishEvent {
+    /// Text content.
     pub text: String,
+    /// Timestamped or speaker-diarized transcript segments.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub segments: Option<Vec<TranscriptionSegment>>,
+    /// Word-level timestamps, when returned.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub words: Option<Vec<TranscriptionWord>>,
+    /// BCP-47 or provider language identifier.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub language: Option<String>,
+    /// Duration seconds.
     #[serde(rename = "durationSeconds", skip_serializing_if = "Option::is_none")]
     pub duration_seconds: Option<f64>,
+    /// Token, modality, or billing usage reported by the provider.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub usage: Option<Usage>,
+    /// Provider-native options or metadata (unknown keys pass through unchanged).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub native: Option<NativeMetadata>,
 }
@@ -233,9 +282,19 @@ pub struct TranscriptionFinishEvent {
 #[serde(tag = "type", rename_all = "kebab-case")]
 #[non_exhaustive]
 pub enum TranscriptionEvent {
+    /// Generation progress variant.
     GenerationProgress(ProgressEvent),
-    TextDelta { text: String },
-    Segment { segment: TranscriptionSegment },
+    /// Text delta variant.
+    TextDelta {
+        /// Incremental transcript text fragment.
+        text: String,
+    },
+    /// Segment variant.
+    Segment {
+        /// Completed transcript segment.
+        segment: TranscriptionSegment,
+    },
+    /// Finish variant.
     Finish(Box<TranscriptionFinishEvent>),
 }
 
@@ -246,6 +305,7 @@ impl From<ProgressEvent> for TranscriptionEvent {
 }
 
 impl TranscriptionEvent {
+    /// From response.
     pub fn from_response(response: TranscriptionResponse) -> Self {
         Self::Finish(Box::new(TranscriptionFinishEvent {
             text: response.text,
@@ -286,12 +346,14 @@ pub struct TranscriptionEventStream {
 }
 
 impl TranscriptionEventStream {
+    /// Create a new `TranscriptionEventStream`.
     pub fn new(stream: impl Stream<Item = Result<TranscriptionEvent>> + Send + 'static) -> Self {
         Self {
             inner: Box::pin(stream),
         }
     }
 
+    /// Set collect response.
     pub async fn collect_response(mut self) -> Result<TranscriptionResponse> {
         let mut events = Vec::new();
         while let Some(item) = self.inner.next().await {
@@ -312,21 +374,29 @@ impl Stream for TranscriptionEventStream {
 /// Execution kind of a transcription protocol.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TranscriptionKind {
+    /// Inline variant.
     Inline,
+    /// Stream variant.
     Stream,
+    /// Queued variant.
     Queued,
 }
 
 /// Pure wire protocol implemented by every built-in transcription API (inline, streamed, or queued).
 pub trait TranscriptionProtocol: Send + Sync {
+    /// Return ID.
     fn id(&self) -> &'static str;
+    /// Return name.
     fn name(&self) -> &'static str;
+    /// Return kind.
     fn kind(&self) -> TranscriptionKind;
 
+    /// Return fixed headers.
     fn fixed_headers(&self) -> &'static [(&'static str, &'static str)] {
         &[]
     }
 
+    /// Return path.
     fn path(&self, request: &TranscriptionRequest, mode: MediaMode) -> String;
 
     /// Validate common/unsupported fields before any preparation (e.g. upload) or HTTP call.
@@ -343,8 +413,10 @@ pub trait TranscriptionProtocol: Send + Sync {
         Box::pin(async move { Ok(request) })
     }
 
+    /// Return encode request.
     fn encode_request(&self, request: &TranscriptionRequest, mode: MediaMode) -> Result<MediaBody>;
 
+    /// Return decode inline.
     fn decode_inline(
         &self,
         _request: &TranscriptionRequest,
@@ -358,6 +430,7 @@ pub trait TranscriptionProtocol: Send + Sync {
         })
     }
 
+    /// Return decode stream.
     fn decode_stream(
         &self,
         _request: &TranscriptionRequest,
@@ -373,6 +446,7 @@ pub trait TranscriptionProtocol: Send + Sync {
         }))
     }
 
+    /// Return decode start.
     fn decode_start(
         &self,
         _request: &TranscriptionRequest,
@@ -386,6 +460,7 @@ pub trait TranscriptionProtocol: Send + Sync {
         })
     }
 
+    /// Return status path.
     fn status_path(&self, _id: &str) -> Result<String> {
         Err(AiError::unsupported(
             "transcription.status",
@@ -393,6 +468,7 @@ pub trait TranscriptionProtocol: Send + Sync {
         ))
     }
 
+    /// Return decode status.
     fn decode_status(
         &self,
         _id: &str,
@@ -406,6 +482,7 @@ pub trait TranscriptionProtocol: Send + Sync {
         })
     }
 
+    /// Return result path.
     fn result_path(&self, _id: &str) -> Result<String> {
         Err(AiError::unsupported(
             "transcription.result",
@@ -413,6 +490,7 @@ pub trait TranscriptionProtocol: Send + Sync {
         ))
     }
 
+    /// Return decode result.
     fn decode_result(
         &self,
         _id: &str,
@@ -426,6 +504,7 @@ pub trait TranscriptionProtocol: Send + Sync {
         })
     }
 
+    /// Return cancel endpoint.
     fn cancel_endpoint(&self, _id: &str) -> Option<(&'static str, String)> {
         None
     }
@@ -442,10 +521,12 @@ impl<'a> TranscriptionClient<'a> {
         Self { client }
     }
 
+    /// Execute the request and return the completed response.
     pub async fn generate(&self, request: TranscriptionRequest) -> Result<TranscriptionResponse> {
         self.generate_with(request, AwaitOptions::default()).await
     }
 
+    /// Execute the request with per-call options and return the completed response.
     pub async fn generate_with(
         &self,
         request: TranscriptionRequest,
@@ -545,10 +626,12 @@ impl<'a> TranscriptionClient<'a> {
         }
     }
 
+    /// Execute the request and return an incremental event stream.
     pub async fn stream(&self, request: TranscriptionRequest) -> Result<TranscriptionEventStream> {
         self.stream_with(request, AwaitOptions::default()).await
     }
 
+    /// Execute the request with per-call options and return an incremental event stream.
     pub async fn stream_with(
         &self,
         request: TranscriptionRequest,
@@ -635,10 +718,12 @@ impl<'a> TranscriptionClient<'a> {
         }
     }
 
+    /// Submit an asynchronous job and return its provider job handle immediately.
     pub async fn start(&self, request: TranscriptionRequest) -> Result<Job> {
         self.start_with(request, RunOptions::default()).await
     }
 
+    /// Submit an asynchronous job with per-call options and return its handle immediately.
     pub async fn start_with(
         &self,
         request: TranscriptionRequest,
@@ -652,10 +737,12 @@ impl<'a> TranscriptionClient<'a> {
         Ok(Job { id: started.id })
     }
 
+    /// Read the current status of a submitted asynchronous job.
     pub async fn status(&self, model: &Model, id: &str) -> Result<JobStatus> {
         self.status_with(model, id, JobOptions::default()).await
     }
 
+    /// Read the current status of a submitted asynchronous job with per-call options.
     pub async fn status_with(
         &self,
         model: &Model,
@@ -678,10 +765,12 @@ impl<'a> TranscriptionClient<'a> {
         .await
     }
 
+    /// Fetch the completed output of a finished asynchronous job.
     pub async fn result(&self, model: &Model, id: &str) -> Result<TranscriptionResponse> {
         self.result_with(model, id, JobOptions::default()).await
     }
 
+    /// Fetch the completed output of a finished asynchronous job with per-call options.
     pub async fn result_with(
         &self,
         model: &Model,
@@ -704,10 +793,12 @@ impl<'a> TranscriptionClient<'a> {
         .await
     }
 
+    /// Request cancellation of a submitted asynchronous job.
     pub async fn cancel(&self, model: &Model, id: &str) -> Result<()> {
         self.cancel_with(model, id, JobOptions::default()).await
     }
 
+    /// Request cancellation of a submitted asynchronous job with per-call options.
     pub async fn cancel_with(&self, model: &Model, id: &str, options: JobOptions) -> Result<()> {
         let protocol = extract_protocol(model)?;
         if protocol.kind() != TranscriptionKind::Queued {

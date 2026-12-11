@@ -5,30 +5,43 @@
 use crate::error::Result;
 use crate::media::protocol::MediaIdentity;
 
+/// Size.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Size {
+    /// Width.
     pub width: u32,
+    /// Height.
     pub height: u32,
 }
 
+/// Shape.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Shape<'a> {
+    /// Requested aspect ratio (for example `16:9` or `1:1`).
     pub aspect: Option<&'a str>,
+    /// Requested resolution tier (for example `1K`, `2K`, `720p`).
     pub resolution: Option<&'a str>,
 }
 
+/// Limits.
 #[derive(Debug, Clone, Copy)]
 pub struct Limits {
+    /// Multiple.
     pub multiple: u32,
+    /// Min edge.
     pub min_edge: Option<u32>,
+    /// Max edge.
     pub max_edge: Option<u32>,
+    /// Min pixels.
     pub min_pixels: Option<u64>,
+    /// Max pixels.
     pub max_pixels: Option<u64>,
     /// Long edge over short edge.
     pub max_ratio: Option<f64>,
 }
 
 impl Limits {
+    /// Multiple.
     pub const fn multiple(multiple: u32) -> Self {
         Self {
             multiple,
@@ -41,6 +54,7 @@ impl Limits {
     }
 }
 
+/// Return whether requested.
 pub fn is_requested(shape: Shape<'_>) -> bool {
     shape.aspect.is_some() || shape.resolution.is_some()
 }
@@ -200,6 +214,7 @@ fn target_pixels(shape: Shape<'_>) -> f64 {
     (t * 1024.0).powi(2)
 }
 
+/// Describe.
 pub fn describe(size: Size) -> String {
     let divisor = gcd(size.width, size.height);
     let w = size.width / divisor;

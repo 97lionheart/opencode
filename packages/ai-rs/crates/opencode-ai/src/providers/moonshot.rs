@@ -18,7 +18,9 @@ use crate::schema::options::{
 use crate::schema::request::Request;
 use crate::transport::ExecutedResponse;
 
+/// Default base URL (`https://api.moonshot.ai/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.moonshot.ai/v1";
+/// Default base URL (`https://api.moonshot.ai/anthropic/v1`).
 pub const DEFAULT_MESSAGES_BASE_URL: &str = "https://api.moonshot.ai/anthropic/v1";
 
 const CHAT_NATIVE_KEYS: &[&str] = &[

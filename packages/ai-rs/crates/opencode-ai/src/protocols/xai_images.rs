@@ -19,8 +19,11 @@ use crate::schema::media::MediaAsset;
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://api.x.ai/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.x.ai/v1";
+/// Default endpoint path (`/images/generations`).
 pub const PATH: &str = "/images/generations";
+/// Edit path constant.
 pub const EDIT_PATH: &str = "/images/edits";
 
 const ROUTE: MediaIdentity = MediaIdentity::new("xai-images", "xAI Images", "xai");
@@ -28,8 +31,10 @@ const ROUTE: MediaIdentity = MediaIdentity::new("xai-images", "xAI Images", "xai
 /// Typed native options for xAI Images.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct XaiImageOptions {
+    /// Response format.
     #[serde(rename = "responseFormat", skip_serializing_if = "Option::is_none")]
     pub response_format: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -50,8 +55,10 @@ pub fn resolution(res: Option<&str>) -> Option<&'static str> {
     Some(if tier < 1.5 { "1k" } else { "2k" })
 }
 
+/// Wire protocol implementation for xAI images.
 pub struct XaiImagesProtocol;
 
+/// Construct the xAI images wire `Api`.
 pub fn api() -> Api {
     Api::image("xai-images", Arc::new(XaiImagesProtocol))
 }

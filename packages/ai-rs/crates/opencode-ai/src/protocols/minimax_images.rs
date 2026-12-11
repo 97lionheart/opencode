@@ -19,7 +19,9 @@ use crate::protocols::image_sizing::{self, Limits, Shape, Size};
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://api.minimax.io/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.minimax.io/v1";
+/// Default endpoint path (`/image_generation`).
 pub const PATH: &str = "/image_generation";
 const OUTPUT_RETENTION: Duration = Duration::from_secs(24 * 60 * 60);
 
@@ -105,18 +107,25 @@ const LIMITS: Limits = Limits {
 /// Typed native options for MiniMax Images.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct MiniMaxImageOptions {
+    /// Response format.
     #[serde(rename = "responseFormat", skip_serializing_if = "Option::is_none")]
     pub response_format: Option<String>,
+    /// Best-effort deterministic sampling seed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<i64>,
+    /// Prompt optimizer.
     #[serde(rename = "promptOptimizer", skip_serializing_if = "Option::is_none")]
     pub prompt_optimizer: Option<bool>,
+    /// Aspect ratio.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub aspect_ratio: Option<String>,
+    /// Width.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub width: Option<u32>,
+    /// Height.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub height: Option<u32>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -130,8 +139,10 @@ impl From<MiniMaxImageOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for mini max images.
 pub struct MiniMaxImagesProtocol;
 
+/// Construct the minimax images wire `Api`.
 pub fn api() -> Api {
     Api::image("minimax-images", Arc::new(MiniMaxImagesProtocol))
 }

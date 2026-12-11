@@ -34,9 +34,12 @@ use crate::transport::ExecutedResponse;
 use crate::transport::sse::{SseOptions, SseStream};
 
 const ADAPTER: &str = "mistral-chat";
+/// Default base URL (`https://api.mistral.ai/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.mistral.ai/v1";
+/// Default endpoint path (`/chat/completions`).
 pub const PATH: &str = "/chat/completions";
 
+/// Typed `native` option keys mapped by this protocol.
 pub const NATIVE_KEYS: &[&str] = &[
     "safePrompt",
     "documentImageLimit",
@@ -276,6 +279,7 @@ impl LanguageProtocol for MistralChatProtocol {
 // Mistral Tool Call ID Normalization (exact port of utils/mistral-tool-id.ts)
 // =============================================================================
 
+/// Return whether valid mistral tool ID.
 pub fn is_valid_mistral_tool_id(id: &str) -> bool {
     id.len() == 9 && id.bytes().all(|b| b.is_ascii_alphanumeric())
 }
@@ -291,6 +295,7 @@ fn write_base36_padded_7(mut value: u32, dst: &mut [u8; 7]) {
     }
 }
 
+/// Hash mistral tool ID.
 pub fn hash_mistral_tool_id(value: &str) -> String {
     let hash_with = |seed: u32| -> u32 {
         let mut result = seed;

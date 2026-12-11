@@ -24,15 +24,21 @@ use crate::schema::options::MediaInput;
 
 const ID: &str = "system-one";
 const NAME: &str = "System One";
+/// Default base URL (`https://api.typesafe.ai/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.typesafe.ai/v1";
+/// Default endpoint path (`/systemone`).
 pub const PATH: &str = "/systemone";
 
 /// Media placement mode for System One hosts (`state.messages` is Baseten's own placement).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SystemOneMediaInput {
+    /// Assets variant.
     Assets,
+    /// State variant.
     State,
+    /// Root variant.
     Root,
+    /// State messages variant.
     StateMessages,
 }
 

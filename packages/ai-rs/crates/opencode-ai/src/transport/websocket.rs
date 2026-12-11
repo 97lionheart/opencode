@@ -28,11 +28,15 @@ use crate::transport::ws_trait::{
     WebSocketHandshake, WebSocketOptions, WebSocketSink, WsBoxFuture,
 };
 
+/// Default connect timeout constant.
 pub const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+/// Default rotate after constant.
 pub const DEFAULT_ROTATE_AFTER: Duration = Duration::from_secs(55 * 60);
+/// Default idle timeout constant.
 pub const DEFAULT_IDLE_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 /// Consecutive exchanges lost to the socket before a sticky session stays on HTTP.
 pub const MAX_STREAM_FAILURES: usize = 5;
+/// Max frame bytes constant.
 pub const MAX_FRAME_BYTES: usize = 16 * 1024 * 1024;
 const OVERSIZED_BODY_PREFIX: usize = 2000;
 
@@ -43,31 +47,48 @@ const OVERSIZED_BODY_PREFIX: usize = 2000;
 /// - `Never`: surfaces the WebSocket failure without falling back to HTTP.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum WebSocketFallback {
+    /// Sticky variant.
     #[default]
     Sticky,
+    /// Request variant.
     Request,
+    /// Never variant.
     Never,
 }
 
 /// Lifecycle events emitted by [`WebSocketPool`] to `on_event`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum WebSocketEventType {
+    /// Connect variant.
     Connect,
+    /// Connect failure variant.
     ConnectFailure,
+    /// Reuse variant.
     Reuse,
+    /// Rotation variant.
     Rotation,
+    /// Reconnect variant.
     Reconnect,
+    /// Send variant.
     Send,
+    /// Terminal variant.
     Terminal,
+    /// Rejection variant.
     Rejection,
+    /// Cancellation variant.
     Cancellation,
+    /// Ambiguous delivery variant.
     AmbiguousDelivery,
+    /// Protocol failure variant.
     ProtocolFailure,
+    /// Fallback variant.
     Fallback,
+    /// Close variant.
     Close,
 }
 
 impl WebSocketEventType {
+    /// Return the canonical string representation.
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Connect => "connect",
@@ -90,18 +111,24 @@ impl WebSocketEventType {
 /// Event delivered to [`WebSocketPoolSettings::on_event`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebSocketEvent {
+    /// Event type.
     pub event_type: WebSocketEventType,
+    /// Session.
     pub session: String,
+    /// Attributes.
     pub attributes: BTreeMap<String, String>,
 }
 
 /// Context passed to pool hooks (`on_handshake`, `on_send`, `on_receive`).
 #[derive(Debug, Clone)]
 pub struct WebSocketHookContext {
+    /// Session.
     pub session: String,
+    /// Request.
     pub request: Option<Request>,
 }
 
+/// Async hook invoked before opening a WebSocket handshake.
 pub type HandshakeHook = Arc<
     dyn Fn(
             WebSocketHookContext,
@@ -110,8 +137,10 @@ pub type HandshakeHook = Arc<
         + Send
         + Sync,
 >;
+/// Async hook invoked when sending or receiving a WebSocket frame.
 pub type FrameHook =
     Arc<dyn Fn(WebSocketHookContext, String) -> WsBoxFuture<'static, Result<String>> + Send + Sync>;
+/// Observer callback invoked on WebSocket pool lifecycle events.
 pub type EventHook = Arc<dyn Fn(WebSocketEvent) + Send + Sync>;
 
 /// Configuration for [`WebSocketPool`].
@@ -128,9 +157,13 @@ pub struct WebSocketPoolSettings {
     pub fallback: WebSocketFallback,
     /// Close a session's socket after staying idle between calls for this long (default: off).
     pub close_idle_after: Option<Duration>,
+    /// On event.
     pub on_event: Option<EventHook>,
+    /// On handshake.
     pub on_handshake: Option<HandshakeHook>,
+    /// On send.
     pub on_send: Option<FrameHook>,
+    /// On receive.
     pub on_receive: Option<FrameHook>,
 }
 
@@ -151,40 +184,48 @@ impl Default for WebSocketPoolSettings {
 }
 
 impl WebSocketPoolSettings {
+    /// Create a new `WebSocketPoolSettings`.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Set connector.
     pub fn connector(mut self, connector: Arc<dyn WebSocketConnector>) -> Self {
         self.connector = Some(connector);
         self
     }
 
+    /// Set connect timeout.
     pub fn connect_timeout(mut self, timeout: Duration) -> Self {
         self.connect_timeout = timeout;
         self
     }
 
+    /// Set rotate after.
     pub fn rotate_after(mut self, age: Duration) -> Self {
         self.rotate_after = Some(age);
         self
     }
 
+    /// Set fallback.
     pub fn fallback(mut self, fallback: WebSocketFallback) -> Self {
         self.fallback = fallback;
         self
     }
 
+    /// Set close idle after.
     pub fn close_idle_after(mut self, idle: Duration) -> Self {
         self.close_idle_after = Some(idle);
         self
     }
 
+    /// Set on event.
     pub fn on_event(mut self, f: impl Fn(WebSocketEvent) + Send + Sync + 'static) -> Self {
         self.on_event = Some(Arc::new(f));
         self
     }
 
+    /// Set on handshake.
     pub fn on_handshake<F, Fut>(mut self, f: F) -> Self
     where
         F: Fn(WebSocketHookContext, WebSocketHandshake) -> Fut + Send + Sync + 'static,
@@ -194,6 +235,7 @@ impl WebSocketPoolSettings {
         self
     }
 
+    /// Set on send.
     pub fn on_send<F, Fut>(mut self, f: F) -> Self
     where
         F: Fn(WebSocketHookContext, String) -> Fut + Send + Sync + 'static,
@@ -203,6 +245,7 @@ impl WebSocketPoolSettings {
         self
     }
 
+    /// Set on receive.
     pub fn on_receive<F, Fut>(mut self, f: F) -> Self
     where
         F: Fn(WebSocketHookContext, String) -> Fut + Send + Sync + 'static,
@@ -216,60 +259,87 @@ impl WebSocketPoolSettings {
 /// Whether a WebSocket request was sent with full context or as an incremental continuation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChannelMode {
+    /// Full variant.
     Full,
+    /// Incremental variant.
     Incremental,
 }
 
 /// Prepared outbound WebSocket client message produced by a [`WebSocketChannelDriver`].
 #[derive(Debug, Clone)]
 pub struct ChannelCreate {
+    /// Human-readable message.
     pub message: String,
+    /// Mode.
     pub mode: ChannelMode,
 }
 
 /// Observation produced by a [`WebSocketChannelDriver`] for each inbound WebSocket frame.
 #[derive(Debug)]
 pub enum ChannelObservation {
+    /// Frame variant.
     Frame {
+        /// Frame.
         frame: String,
     },
+    /// Completed variant.
     Completed {
+        /// Frame.
         frame: String,
+        /// Checkpoint.
         checkpoint: Option<ChannelCheckpoint>,
     },
+    /// Incomplete variant.
     Incomplete {
+        /// Frame.
         frame: String,
     },
+    /// Provider failure variant.
     ProviderFailure {
+        /// Error details, when present.
         error: AiError,
     },
+    /// Rejected variant.
     Rejected {
+        /// Error details, when present.
         error: AiError,
+        /// Whether retrying the operation is considered safe.
         recovery: NetworkRecovery,
     },
 }
 
 /// Protocol driver for a WebSocket channel exchange (e.g. OpenAI Responses continuation).
 pub trait WebSocketChannelDriver: Send {
+    /// Set create.
     fn create(&mut self, checkpoint: Option<&ChannelCheckpoint>) -> Result<ChannelCreate>;
+    /// Set observe.
     fn observe(&mut self, create: &ChannelCreate, frame: &str) -> Result<ChannelObservation>;
 }
 
+/// Boxed asynchronous stream of WebSocket text frames.
 pub type FrameStream = Pin<Box<dyn Stream<Item = Result<String>> + Send>>;
+/// Factory invoked to fall back to HTTP/SSE when WebSocket delivery is unavailable.
 pub type FallbackFactory = Box<dyn FnOnce() -> WsBoxFuture<'static, Result<FrameStream>> + Send>;
 
 /// Parameters for one WebSocket channel exchange.
 pub struct WebSocketChannelExchange {
+    /// Handshake.
     pub handshake: WebSocketHandshake,
+    /// Rotate after.
     pub rotate_after: Option<Duration>,
+    /// Fallback.
     pub fallback: FallbackFactory,
+    /// Driver.
     pub driver: Box<dyn WebSocketChannelDriver>,
+    /// Request.
     pub request: Option<Request>,
 }
 
 /// Active WebSocket exchange returned by a pool or direct executor.
 pub struct WebSocketChannelExecution {
+    /// Frames.
     pub frames: FrameStream,
+    /// HTTP transport overrides (headers, query parameters, timeouts, TLS, raw body overlay).
     pub http: Arc<Mutex<Option<HttpContext>>>,
     commit: Option<Box<dyn FnOnce() + Send>>,
 }
@@ -296,6 +366,7 @@ impl WebSocketChannelExecution {
         self.commit.take()
     }
 
+    /// Return HTTP context.
     pub fn http_context(&self) -> Option<HttpContext> {
         self.http.lock().ok().and_then(|g| g.clone())
     }
@@ -304,7 +375,9 @@ impl WebSocketChannelExecution {
 /// Either a reusable session [`WebSocketPool`] or a direct [`WebSocketConnector`] (one socket per call).
 #[derive(Clone)]
 pub enum WebSocketSource {
+    /// Pool variant.
     Pool(Arc<WebSocketPool>),
+    /// Connector variant.
     Connector(Arc<dyn WebSocketConnector>),
 }
 

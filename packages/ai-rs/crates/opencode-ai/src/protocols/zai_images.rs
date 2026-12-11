@@ -19,7 +19,9 @@ use crate::protocols::image_sizing::{self, Limits, Shape};
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://api.z.ai/api/paas/v4`).
 pub const DEFAULT_BASE_URL: &str = "https://api.z.ai/api/paas/v4";
+/// Default endpoint path (`/images/generations`).
 pub const PATH: &str = "/images/generations";
 const OUTPUT_RETENTION: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 
@@ -28,12 +30,16 @@ const ROUTE: MediaIdentity = MediaIdentity::new("zai-images", "Z.ai Images", "za
 /// Typed native options for Z.ai Images.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ZaiImageOptions {
+    /// Size.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<String>,
+    /// Quality.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quality: Option<String>,
+    /// User ID.
     #[serde(rename = "userID", skip_serializing_if = "Option::is_none")]
     pub user_id: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -47,8 +53,10 @@ impl From<ZaiImageOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for Z.AI images.
 pub struct ZaiImagesProtocol;
 
+/// Construct the Z.AI images wire `Api`.
 pub fn api() -> Api {
     Api::image("zai-images", Arc::new(ZaiImagesProtocol))
 }

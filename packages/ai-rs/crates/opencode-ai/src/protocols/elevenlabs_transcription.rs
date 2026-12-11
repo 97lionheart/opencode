@@ -21,7 +21,9 @@ use crate::schema::media::media_type_extension;
 use crate::schema::options::{NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://api.elevenlabs.io`).
 pub const DEFAULT_BASE_URL: &str = "https://api.elevenlabs.io";
+/// Default endpoint path (`/v1/speech-to-text`).
 pub const PATH: &str = "/v1/speech-to-text";
 
 const RESERVED_FORM_FIELDS: &[&str] = &[
@@ -37,31 +39,43 @@ const RESERVED_FORM_FIELDS: &[&str] = &[
 /// Typed provider-native options for ElevenLabs Transcription; unknown keys pass through unchanged.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ElevenLabsTranscriptionOptions {
+    /// Tag audio events.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tag_audio_events: Option<bool>,
+    /// Timestamps granularity.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timestamps_granularity: Option<String>,
+    /// Diarization threshold.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub diarization_threshold: Option<f64>,
+    /// File format.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_format: Option<String>,
+    /// Sampling temperature controlling randomness.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub temperature: Option<f64>,
+    /// Best-effort deterministic sampling seed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<u64>,
+    /// Keyterms.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub keyterms: Option<Vec<String>>,
+    /// No verbatim.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub no_verbatim: Option<bool>,
+    /// Detect speaker roles.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detect_speaker_roles: Option<bool>,
+    /// Use speaker library.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub use_speaker_library: Option<bool>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
 
 impl ElevenLabsTranscriptionOptions {
+    /// Set extra.
     pub fn extra(mut self, key: impl Into<String>, value: impl Into<Value>) -> Self {
         self.extra.insert(key.into(), value.into());
         self
@@ -77,6 +91,7 @@ impl From<ElevenLabsTranscriptionOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for eleven labs transcription.
 #[derive(Debug, Default)]
 pub struct ElevenLabsTranscriptionProtocol;
 

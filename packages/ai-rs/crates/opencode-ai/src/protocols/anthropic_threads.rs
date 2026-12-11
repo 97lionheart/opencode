@@ -1,6 +1,6 @@
 //! Anthropic message threads transport — port of `packages/ai/src/protocols/anthropic-threads.ts`.
 //!
-//! When a caller binds a [`Continuation`] in [`RunOptions`] and the model keeps threads
+//! When a caller binds a [`Continuation`](crate::Continuation) in [`RunOptions`] and the model keeps threads
 //! (`capabilities.message_threads`, defaulting to `true` on `api.anthropic.com`), the server holds
 //! the conversation so follow-up requests send only new messages with
 //! `thread: { "type": "continue", "previous_message_id": ... }` instead of replaying full history.
@@ -19,7 +19,9 @@ use crate::schema::options::TimeoutConfig;
 use crate::schema::request::Request;
 use crate::transport::{ChannelCheckpoint, ContinuationAttempt, ExecutedResponse, RequestExecutor};
 
+/// Beta constant.
 pub const BETA: &str = "message-threads-2026-08-12";
+/// Protocol constant.
 pub const PROTOCOL: &str = "anthropic-messages.thread.v1";
 const VERSION: u64 = 1;
 
@@ -210,6 +212,7 @@ fn append_block_string(block: &mut Map<String, Value>, key: &str, delta: &str) {
     }
 }
 
+/// Thread observer.
 pub struct ThreadObserver {
     attempt: Arc<dyn ContinuationAttempt>,
     fixed: String,
@@ -233,6 +236,7 @@ impl ThreadObserver {
         }
     }
 
+    /// Set observe.
     pub fn observe(&mut self, event: &Value) {
         let Some(obj) = event.as_object() else {
             return;
@@ -340,6 +344,7 @@ impl ThreadObserver {
         }
     }
 
+    /// Return complete.
     pub fn complete(&self) {
         self.attempt.complete();
     }

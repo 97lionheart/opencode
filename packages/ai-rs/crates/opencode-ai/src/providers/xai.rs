@@ -12,6 +12,7 @@ use crate::protocols::{open_responses, openai_chat, xai_responses};
 use crate::provider::{AuthSource, Provider};
 use crate::schema::request::Request;
 
+/// Default base URL (`https://api.x.ai/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.x.ai/v1";
 
 /// Build the xAI provider reading `XAI_API_KEY` lazily on each request.
@@ -36,6 +37,7 @@ static PROVIDER: LazyLock<Provider> = LazyLock::new(|| {
         .build_builtin()
 });
 
+/// Create the xAI provider with default settings.
 pub fn provider() -> Provider {
     PROVIDER.clone()
 }

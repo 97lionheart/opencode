@@ -27,6 +27,7 @@ use crate::transport::sse::{SseOptions, SseStream};
 const ADAPTER: &str = "venice-chat";
 const MARKER: &str = "__ENCRYPTED_REASONING__";
 
+/// Typed `native` option keys mapped by this protocol.
 pub const NATIVE_KEYS: &[&str] = &[
     // OpenAI Chat native keys
     "store",
@@ -63,6 +64,7 @@ pub const NATIVE_KEYS: &[&str] = &[
     "user",
 ];
 
+/// Default compatibility.
 pub fn default_compatibility() -> Compatibility {
     Compatibility {
         max_tokens_field: Some(MaxTokensField::MaxCompletionTokens),
@@ -70,6 +72,7 @@ pub fn default_compatibility() -> Compatibility {
     }
 }
 
+/// Default capabilities.
 pub fn default_capabilities() -> Capabilities {
     Capabilities {
         affinity: Some(true),

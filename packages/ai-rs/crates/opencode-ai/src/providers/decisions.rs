@@ -117,12 +117,16 @@ pub fn openai_compatible_with_id(id: impl Into<String>, base_url: impl Into<Stri
 /// Settings for Cloudflare Workers AI decisions (`cloudflare-run-decisions`).
 #[derive(Debug, Clone, Default)]
 pub struct CloudflareWorkersAiDecisionSettings {
+    /// Account ID.
     pub account_id: Option<String>,
+    /// Base URL override for outbound requests.
     pub base_url: Option<String>,
+    /// Per-request credential override taking precedence over provider auth.
     pub api_key: Option<Secret>,
 }
 
 impl CloudflareWorkersAiDecisionSettings {
+    /// Account.
     pub fn account(account_id: impl Into<String>) -> Self {
         Self {
             account_id: Some(account_id.into()),
@@ -130,6 +134,7 @@ impl CloudflareWorkersAiDecisionSettings {
         }
     }
 
+    /// Base URL.
     pub fn base_url(base_url: impl Into<String>) -> Self {
         Self {
             base_url: Some(base_url.into()),
@@ -137,6 +142,7 @@ impl CloudflareWorkersAiDecisionSettings {
         }
     }
 
+    /// Set API key.
     pub fn api_key(mut self, key: impl Into<Secret>) -> Self {
         self.api_key = Some(key.into());
         self
@@ -166,19 +172,30 @@ pub fn cloudflare_workers_ai(settings: CloudflareWorkersAiDecisionSettings) -> R
 /// Settings for Cloudflare AI Gateway decisions (`cloudflare-run-decisions`).
 #[derive(Debug, Clone, Default)]
 pub struct CloudflareAiGatewayDecisionSettings {
+    /// Account ID.
     pub account_id: Option<String>,
+    /// Base URL override for outbound requests.
     pub base_url: Option<String>,
+    /// Gateway ID.
     pub gateway_id: Option<String>,
+    /// Gateway API key.
     pub gateway_api_key: Option<Secret>,
+    /// Per-request credential override taking precedence over provider auth.
     pub api_key: Option<Secret>,
+    /// Metadata.
     pub metadata: Option<Value>,
+    /// Cache TTL.
     pub cache_ttl: Option<u64>,
+    /// Cache key.
     pub cache_key: Option<String>,
+    /// Skip cache.
     pub skip_cache: Option<bool>,
+    /// Collect log.
     pub collect_log: Option<bool>,
 }
 
 impl CloudflareAiGatewayDecisionSettings {
+    /// Account.
     pub fn account(account_id: impl Into<String>) -> Self {
         Self {
             account_id: Some(account_id.into()),
@@ -186,6 +203,7 @@ impl CloudflareAiGatewayDecisionSettings {
         }
     }
 
+    /// Base URL.
     pub fn base_url(base_url: impl Into<String>) -> Self {
         Self {
             base_url: Some(base_url.into()),
@@ -193,41 +211,49 @@ impl CloudflareAiGatewayDecisionSettings {
         }
     }
 
+    /// Set gateway ID.
     pub fn gateway_id(mut self, gateway_id: impl Into<String>) -> Self {
         self.gateway_id = Some(gateway_id.into());
         self
     }
 
+    /// Set gateway API key.
     pub fn gateway_api_key(mut self, key: impl Into<Secret>) -> Self {
         self.gateway_api_key = Some(key.into());
         self
     }
 
+    /// Set API key.
     pub fn api_key(mut self, key: impl Into<Secret>) -> Self {
         self.api_key = Some(key.into());
         self
     }
 
+    /// Set metadata.
     pub fn metadata(mut self, metadata: Value) -> Self {
         self.metadata = Some(metadata);
         self
     }
 
+    /// Set cache TTL.
     pub fn cache_ttl(mut self, ttl: u64) -> Self {
         self.cache_ttl = Some(ttl);
         self
     }
 
+    /// Set cache key.
     pub fn cache_key(mut self, key: impl Into<String>) -> Self {
         self.cache_key = Some(key.into());
         self
     }
 
+    /// Set skip cache.
     pub fn skip_cache(mut self, skip: bool) -> Self {
         self.skip_cache = Some(skip);
         self
     }
 
+    /// Set collect log.
     pub fn collect_log(mut self, collect: bool) -> Self {
         self.collect_log = Some(collect);
         self

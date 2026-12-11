@@ -48,8 +48,11 @@ use crate::secret::Secret;
 use crate::transport::sse::{SseOptions, SseStream};
 use crate::transport::{BoxFuture, ExecutedResponse, RequestExecutor};
 
+/// Canonical provider identifier.
 pub const PROVIDER_ID: &str = "google-vertex";
+/// Metadata key used under `native` maps.
 pub const METADATA_KEY: &str = "vertex";
+/// Default base URL (`https://aiplatform.googleapis.com/v1/publishers/google`).
 pub const EXPRESS_BASE_URL: &str = "https://aiplatform.googleapis.com/v1/publishers/google";
 const VERTEX_ANTHROPIC_VERSION: &str = "vertex-2023-10-16";
 
@@ -114,36 +117,43 @@ pub struct VertexProviderBuilder {
 }
 
 impl VertexProviderBuilder {
+    /// Set project.
     pub fn project(mut self, project: impl Into<String>) -> Self {
         self.project = Some(project.into());
         self
     }
 
+    /// Set location.
     pub fn location(mut self, location: impl Into<String>) -> Self {
         self.location = Some(location.into());
         self
     }
 
+    /// Set base URL.
     pub fn base_url(mut self, base_url: impl Into<String>) -> Self {
         self.base_url = Some(base_url.into());
         self
     }
 
+    /// Set access token.
     pub fn access_token(mut self, token: impl Into<Secret>) -> Self {
         self.access_token = Some(token.into());
         self
     }
 
+    /// Set API key.
     pub fn api_key(mut self, key: impl Into<Secret>) -> Self {
         self.api_key = Some(key.into());
         self
     }
 
+    /// Set auth.
     pub fn auth(mut self, auth: AuthSource) -> Self {
         self.custom_auth = Some(auth);
         self
     }
 
+    /// Set labels.
     pub fn labels(
         mut self,
         labels: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>,
@@ -157,23 +167,27 @@ impl VertexProviderBuilder {
         self
     }
 
+    /// Set service tier.
     pub fn service_tier(mut self, tier: impl Into<String>) -> Self {
         self.native_defaults
             .insert("serviceTier".into(), Value::String(tier.into()));
         self
     }
 
+    /// Set header.
     pub fn header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
         self.headers
             .insert(name.into().to_ascii_lowercase(), value.into());
         self
     }
 
+    /// Set HTTP.
     pub fn http(mut self, http: HttpOptions) -> Self {
         self.http = self.http.merge(&http);
         self
     }
 
+    /// Set native.
     pub fn native(mut self, defaults: impl Into<NativeOptions>) -> Self {
         deep_merge_json(&mut self.native_defaults, defaults.into());
         self

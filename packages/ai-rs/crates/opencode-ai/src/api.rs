@@ -33,22 +33,34 @@ use crate::transport::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ApiKind {
+    /// Language API modality.
     Language,
+    /// Image API modality.
     Image,
+    /// Video API modality.
     Video,
+    /// Speech API modality.
     Speech,
+    /// Transcription API modality.
     Transcription,
+    /// Embedding API modality.
     Embedding,
+    /// Decision API modality.
     Decision,
+    /// Extraction API modality.
     Extraction,
 }
 
 /// A compiled outbound language request before transport execution.
 #[derive(Debug, Clone)]
 pub struct CompiledRequest {
+    /// Selected API name override.
     pub api: String,
+    /// Canonical wire protocol identifier.
     pub protocol: String,
+    /// Compiled outbound HTTP request.
     pub http_request: HttpRequest,
+    /// Raw response or request body payload, when available.
     pub body: Map<String, Value>,
 }
 
@@ -74,14 +86,17 @@ pub struct WebSocketProtocolSupport {
 
 /// Compaction operations supported by a [`LanguageProtocol`] (endpoint and/or trigger).
 pub trait CompactionProtocol: Send + Sync {
+    /// Return whether this implementation supports endpoint.
     fn supports_endpoint(&self) -> bool {
         false
     }
 
+    /// Return whether this implementation supports trigger.
     fn supports_trigger(&self) -> bool {
         false
     }
 
+    /// Compact endpoint.
     fn compact_endpoint<'a>(
         &'a self,
         _request: &'a Request,
@@ -96,6 +111,7 @@ pub trait CompactionProtocol: Send + Sync {
         })
     }
 
+    /// Compact trigger.
     fn compact_trigger<'a>(
         &'a self,
         _request: &'a Request,
@@ -201,7 +217,7 @@ pub trait LanguageProtocol: Send + Sync + 'static {
     /// Encode the canonical [`Request`] into the protocol's wire JSON object.
     fn encode_request(&self, request: &Request) -> Result<Map<String, Value>>;
 
-    /// Convert a checked HTTP response stream into provider-neutral [`StreamEvent`]s.
+    /// Convert a checked HTTP response stream into provider-neutral [`StreamEvent`](crate::StreamEvent)s.
     fn decode_stream(&self, request: &Request, response: ExecutedResponse) -> EventStream;
 
     /// Execute a compiled request over HTTP (or a protocol-specific stateful transport such as
@@ -361,24 +377,40 @@ pub type RequestHeadersFn = Arc<dyn Fn(&Request) -> BTreeMap<String, String> + S
 /// Host-bound overrides attached to an [`Api`] via [`Api::with`].
 #[derive(Clone, Default)]
 pub struct ApiOverrides {
+    /// Base URL override for outbound requests.
     pub base_url: Option<String>,
     pub(crate) base_url_fn: Option<BaseUrlFn>,
+    /// Endpoint path override.
     pub path: Option<String>,
     pub(crate) path_fn: Option<PathFn>,
+    /// Authentication source override.
     pub auth: Option<AuthSource>,
     pub(crate) max_values: Option<MaxValuesFn>,
+    /// Key under which provider-specific metadata is stored in `native`.
     pub metadata_key: Option<String>,
+    /// Config error.
     pub config_error: Option<String>,
+    /// HTTP headers associated with the request or response.
     pub headers: BTreeMap<String, String>,
+    /// Additional URL query parameters.
     pub query: BTreeMap<String, String>,
+    /// HTTP transport overrides (headers, query parameters, timeouts, TLS, raw body overlay).
     pub http: HttpOptions,
+    /// Model or route capability flags.
     pub capabilities: Capabilities,
+    /// Provider wire-compatibility adjustments.
     pub compatibility: Compatibility,
+    /// Model capabilities.
     pub model_capabilities: Option<ModelCapabilitiesFn>,
+    /// Model compatibility.
     pub model_compatibility: Option<ModelCompatibilityFn>,
+    /// Request headers.
     pub request_headers: Option<RequestHeadersFn>,
+    /// Default provider-native options merged under request options.
     pub native_defaults: NativeOptions,
+    /// Native defaults fn.
     pub native_defaults_fn: Option<NativeDefaultsResolver>,
+    /// Default top p.
     pub default_top_p: Option<f64>,
 }
 
@@ -501,7 +533,7 @@ impl Api {
         }
     }
 
-    /// Construct an image API backed by an [`ImageRouteProtocol`].
+    /// Construct an image API backed by an [`ImageRouteProtocol`](crate::media::protocol::ImageRouteProtocol).
     #[cfg(feature = "image")]
     pub fn image(
         name: impl Into<String>,
@@ -515,7 +547,7 @@ impl Api {
         }
     }
 
-    /// Construct a video API backed by a [`VideoRouteProtocol`].
+    /// Construct a video API backed by a [`VideoRouteProtocol`](crate::media::protocol::VideoRouteProtocol).
     #[cfg(feature = "video")]
     pub fn video(
         name: impl Into<String>,
@@ -529,26 +561,32 @@ impl Api {
         }
     }
 
+    /// Return name.
     pub fn name(&self) -> &str {
         &self.name
     }
 
+    /// Return kind.
     pub fn kind(&self) -> ApiKind {
         self.kind
     }
 
+    /// Return base URL.
     pub fn base_url(&self) -> Option<&str> {
         self.overrides.base_url.as_deref()
     }
 
+    /// Return metadata key.
     pub fn metadata_key(&self) -> Option<&str> {
         self.overrides.metadata_key.as_deref()
     }
 
+    /// Capability flags for this item.
     pub fn capabilities(&self) -> &Capabilities {
         &self.overrides.capabilities
     }
 
+    /// Wire-compatibility flags for this item.
     pub fn compatibility(&self) -> &Compatibility {
         &self.overrides.compatibility
     }

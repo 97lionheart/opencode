@@ -29,8 +29,11 @@ use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::sse::{SseOptions, SseStream};
 use crate::transport::{BoxFuture, ExecutedResponse, TimedBodyStream};
 
+/// Default base URL (`https://api.openai.com/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.openai.com/v1";
+/// Default endpoint path (`/images/generations`).
 pub const PATH: &str = "/images/generations";
+/// Edit path constant.
 pub const EDIT_PATH: &str = "/images/edits";
 
 const ROUTE: MediaIdentity = MediaIdentity::new("openai-images", "OpenAI Images", "openai");
@@ -70,67 +73,85 @@ pub type OpenAiImageSizing = Arc<dyn Fn(&ImageRequest) -> Option<Map<String, Val
 /// Typed native options for OpenAI Images. Unknown keys pass through via `extra`.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct OpenAiImageOptions {
+    /// Size.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<String>,
+    /// Output format.
     #[serde(rename = "outputFormat", skip_serializing_if = "Option::is_none")]
     pub output_format: Option<String>,
+    /// Mask.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mask: Option<MediaAsset>,
+    /// Quality.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quality: Option<String>,
+    /// Background.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub background: Option<String>,
+    /// Moderation.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub moderation: Option<String>,
+    /// Output compression.
     #[serde(rename = "outputCompression", skip_serializing_if = "Option::is_none")]
     pub output_compression: Option<u32>,
+    /// Partial images.
     #[serde(rename = "partialImages", skip_serializing_if = "Option::is_none")]
     pub partial_images: Option<u32>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
 
 impl OpenAiImageOptions {
+    /// Set size.
     pub fn size(mut self, size: impl Into<String>) -> Self {
         self.size = Some(size.into());
         self
     }
 
+    /// Set output format.
     pub fn output_format(mut self, format: impl Into<String>) -> Self {
         self.output_format = Some(format.into());
         self
     }
 
+    /// Set mask.
     pub fn mask(mut self, mask: MediaAsset) -> Self {
         self.mask = Some(mask);
         self
     }
 
+    /// Set quality.
     pub fn quality(mut self, quality: impl Into<String>) -> Self {
         self.quality = Some(quality.into());
         self
     }
 
+    /// Set background.
     pub fn background(mut self, background: impl Into<String>) -> Self {
         self.background = Some(background.into());
         self
     }
 
+    /// Set moderation.
     pub fn moderation(mut self, moderation: impl Into<String>) -> Self {
         self.moderation = Some(moderation.into());
         self
     }
 
+    /// Set output compression.
     pub fn output_compression(mut self, compression: u32) -> Self {
         self.output_compression = Some(compression);
         self
     }
 
+    /// Set partial images.
     pub fn partial_images(mut self, count: u32) -> Self {
         self.partial_images = Some(count);
         self
     }
 
+    /// Set extra.
     pub fn extra(mut self, key: impl Into<String>, value: impl Into<Value>) -> Self {
         self.extra.insert(key.into(), value.into());
         self
@@ -252,6 +273,7 @@ impl Default for OpenAiImagesProtocol {
 }
 
 impl OpenAiImagesProtocol {
+    /// Variant.
     pub fn variant(
         sizing: Option<OpenAiImageSizing>,
         image_input: OpenAiImageInput,

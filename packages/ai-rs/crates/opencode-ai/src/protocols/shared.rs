@@ -605,6 +605,7 @@ pub fn json_number_f64(value: f64) -> Option<Value> {
     Number::from_f64(value).map(Value::Number)
 }
 
+/// Sum tokens.
 pub fn sum_tokens(a: Option<u64>, b: Option<u64>) -> Option<u64> {
     match (a, b) {
         (None, None) => None,
@@ -612,6 +613,7 @@ pub fn sum_tokens(a: Option<u64>, b: Option<u64>) -> Option<u64> {
     }
 }
 
+/// Subtract tokens.
 pub fn subtract_tokens(total: Option<u64>, part: Option<u64>) -> Option<u64> {
     total.map(|t| t.saturating_sub(part.unwrap_or(0)))
 }
@@ -624,15 +626,20 @@ pub fn total_tokens(input: Option<u64>, output: Option<u64>, reported: Option<u6
 /// Per-modality token count reported by Google/Gemini APIs.
 #[derive(Debug, Clone)]
 pub struct ModalityTokens {
+    /// Modality.
     pub modality: String,
+    /// Tokens.
     pub tokens: Option<u64>,
 }
 
 /// Per-modality token flows (image, audio, video) derived from provider modality breakdowns.
 #[derive(Debug, Clone, Default)]
 pub struct ModalityUsage {
+    /// Image.
     pub image: Option<crate::schema::events::UsageFlow<crate::schema::events::ImageMeter>>,
+    /// Audio asset payload.
     pub audio: Option<crate::schema::events::UsageFlow<crate::schema::events::AudioMeter>>,
+    /// Video.
     pub video: Option<crate::schema::events::UsageFlow<crate::schema::events::VideoMeter>>,
 }
 
@@ -693,8 +700,11 @@ pub fn modality_usage(
 /// Inline base64 + data URL extracted from a `MediaAsset`.
 #[derive(Debug, Clone)]
 pub struct InlineMedia {
+    /// IANA media (MIME) type.
     pub media_type: String,
+    /// Base64.
     pub base64: String,
+    /// Data URL.
     pub data_url: String,
 }
 

@@ -16,7 +16,9 @@ use crate::schema::options::{Capabilities, Compatibility, ExplicitCacheCapabilit
 use crate::schema::request::Request;
 use crate::transport::ExecutedResponse;
 
+/// Default base URL (`https://api.minimax.io/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.minimax.io/v1";
+/// Default base URL (`https://api.minimax.io/anthropic/v1`).
 pub const DEFAULT_MESSAGES_BASE_URL: &str = "https://api.minimax.io/anthropic/v1";
 
 const CHAT_NATIVE_KEYS: &[&str] = &[

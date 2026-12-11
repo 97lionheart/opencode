@@ -24,6 +24,7 @@ use crate::transport::ExecutedResponse;
 const ADAPTER: &str = "xai-responses";
 const NAME: &str = "xAI Responses";
 
+/// Typed `native` option keys mapped by this protocol.
 pub const NATIVE_KEYS: &[&str] = &[
     "store",
     "metadata",

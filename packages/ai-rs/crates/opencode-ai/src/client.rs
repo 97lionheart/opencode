@@ -43,26 +43,33 @@ use crate::transport::{
 /// Per-call execution options (`middleware`, `websocket`, `continuation`).
 #[derive(Clone, Default)]
 pub struct RunOptions {
+    /// Per-call HTTP middlewares applied inside client middleware.
     pub middlewares: Vec<Arc<dyn HttpMiddleware>>,
+    /// Optional WebSocket session configuration.
     pub websocket: Option<WebSocketOptions>,
+    /// Optional continuation state tracker for stateful protocols.
     pub continuation: Option<Arc<dyn Continuation>>,
 }
 
 impl RunOptions {
+    /// Create a new `RunOptions`.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Set middleware.
     pub fn middleware(mut self, middleware: Arc<dyn HttpMiddleware>) -> Self {
         self.middlewares.push(middleware);
         self
     }
 
+    /// Set WebSocket.
     pub fn websocket(mut self, options: WebSocketOptions) -> Self {
         self.websocket = Some(options);
         self
     }
 
+    /// Set continuation.
     pub fn continuation(mut self, continuation: Arc<dyn Continuation>) -> Self {
         self.continuation = Some(continuation);
         self
@@ -78,6 +85,7 @@ pub struct Client {
 }
 
 impl Client {
+    /// Start building a `Client`.
     pub fn builder() -> ClientBuilder {
         ClientBuilder::default()
     }
@@ -93,6 +101,7 @@ impl Client {
             .expect("default HTTP client builds")
     }
 
+    /// Return WebSocket connector.
     pub fn websocket_connector(&self) -> Option<&Arc<dyn WebSocketConnector>> {
         match &self.websocket {
             Some(WebSocketSource::Connector(c)) => Some(c),
@@ -100,6 +109,7 @@ impl Client {
         }
     }
 
+    /// Return clock.
     pub fn clock(&self) -> &Arc<dyn Clock> {
         &self.clock
     }
@@ -278,12 +288,12 @@ impl Client {
         }
     }
 
-    /// Stream provider-neutral [`StreamEvent`]s for a single model call.
+    /// Stream provider-neutral [`StreamEvent`](crate::StreamEvent)s for a single model call.
     pub async fn stream(&self, request: Request) -> Result<EventStream> {
         self.stream_with(request, RunOptions::default()).await
     }
 
-    /// Stream provider-neutral [`StreamEvent`]s with per-call [`RunOptions`].
+    /// Stream provider-neutral [`StreamEvent`](crate::StreamEvent)s with per-call [`RunOptions`].
     pub async fn stream_with(&self, request: Request, options: RunOptions) -> Result<EventStream> {
         let raw = self.raw_stream_with(request, options).await?;
         Ok(single_step_stream(raw))
@@ -504,16 +514,19 @@ pub struct ClientBuilder {
 }
 
 impl ClientBuilder {
+    /// Set transport.
     pub fn transport(mut self, transport: Arc<dyn Transport>) -> Self {
         self.transport = Some(transport);
         self
     }
 
+    /// Set middleware.
     pub fn middleware(mut self, middleware: Arc<dyn HttpMiddleware>) -> Self {
         self.middlewares.push(middleware);
         self
     }
 
+    /// Set WebSocket connector.
     pub fn websocket_connector(mut self, connector: Arc<dyn WebSocketConnector>) -> Self {
         self.websocket = Some(WebSocketSource::Connector(connector));
         self.websocket_pool_settings = None;
@@ -554,6 +567,7 @@ impl ClientBuilder {
         self
     }
 
+    /// Build.
     pub fn build(self) -> Result<Client> {
         let transport = match self.transport {
             Some(t) => t,

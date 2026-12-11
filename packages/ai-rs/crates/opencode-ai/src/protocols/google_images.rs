@@ -20,6 +20,7 @@ use crate::schema::media::{MediaAsset, MediaKind, MediaSource};
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default base URL (`https://generativelanguage.googleapis.com/v1beta`).
 pub const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta";
 
 const ROUTE: MediaIdentity = MediaIdentity::new("google-images", "Google Images", "google");
@@ -44,12 +45,16 @@ pub(crate) fn is_gemini_content_filtered(reason: &str) -> bool {
 /// Typed provider-native `generationConfig` options for Google Images.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct GoogleImageOptions {
+    /// Best-effort deterministic sampling seed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<i64>,
+    /// Thinking level.
     #[serde(rename = "thinkingLevel", skip_serializing_if = "Option::is_none")]
     pub thinking_level: Option<String>,
+    /// Include thoughts.
     #[serde(rename = "includeThoughts", skip_serializing_if = "Option::is_none")]
     pub include_thoughts: Option<bool>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -63,8 +68,10 @@ impl From<GoogleImageOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for google images.
 pub struct GoogleImagesProtocol;
 
+/// Construct the google images wire `Api`.
 pub fn api() -> Api {
     Api::image("google-images", Arc::new(GoogleImagesProtocol))
 }

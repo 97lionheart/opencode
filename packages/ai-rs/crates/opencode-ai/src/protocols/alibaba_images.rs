@@ -20,6 +20,7 @@ use crate::schema::events::{ImageMeter, Usage, UsageFlow};
 use crate::schema::options::{NativeMetadata, NativeOptions, deep_merge_json};
 use crate::transport::{BoxFuture, ExecutedResponse};
 
+/// Default endpoint path (`/services/aigc/multimodal-generation/generation`).
 pub const PATH: &str = "/services/aigc/multimodal-generation/generation";
 const OUTPUT_RETENTION: Duration = Duration::from_secs(24 * 60 * 60);
 
@@ -28,20 +29,28 @@ const ROUTE: MediaIdentity = MediaIdentity::new("alibaba-images", "Alibaba Image
 /// Typed native `parameters` options for Alibaba Images.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AlibabaImageOptions {
+    /// Size.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub size: Option<String>,
+    /// Best-effort deterministic sampling seed.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<i64>,
+    /// Negative prompt.
     #[serde(rename = "negativePrompt", skip_serializing_if = "Option::is_none")]
     pub negative_prompt: Option<String>,
+    /// Prompt extend.
     #[serde(rename = "promptExtend", skip_serializing_if = "Option::is_none")]
     pub prompt_extend: Option<bool>,
+    /// Watermark.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub watermark: Option<bool>,
+    /// Thinking mode.
     #[serde(rename = "thinkingMode", skip_serializing_if = "Option::is_none")]
     pub thinking_mode: Option<bool>,
+    /// Enable sequential.
     #[serde(rename = "enableSequential", skip_serializing_if = "Option::is_none")]
     pub enable_sequential: Option<bool>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }
@@ -55,8 +64,10 @@ impl From<AlibabaImageOptions> for NativeOptions {
     }
 }
 
+/// Wire protocol implementation for alibaba images.
 pub struct AlibabaImagesProtocol;
 
+/// Construct the alibaba images wire `Api`.
 pub fn api() -> Api {
     Api::image("alibaba-images", Arc::new(AlibabaImagesProtocol))
 }

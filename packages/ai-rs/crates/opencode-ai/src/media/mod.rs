@@ -63,7 +63,9 @@ use crate::transport::{ExecutedResponse, HttpRequest, RequestExecutor};
 /// Whether a streaming media protocol was invoked via `generate` or `stream`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaMode {
+    /// Generate variant.
     Generate,
+    /// Stream variant.
     Stream,
 }
 
@@ -73,24 +75,36 @@ pub type MediaQuery = Vec<(String, String)>;
 /// Encoded outbound media body produced by a protocol.
 #[derive(Debug, Clone)]
 pub enum MediaBody {
+    /// JSON variant.
     Json {
+        /// Extracted or configured value.
         value: Map<String, Value>,
+        /// Additional URL query parameters.
         query: MediaQuery,
     },
+    /// Multipart variant.
     Multipart {
+        /// Form.
         form: MultipartForm,
     },
+    /// Binary variant.
     Binary {
+        /// Data.
         data: Bytes,
+        /// Content type.
         content_type: String,
+        /// Additional URL query parameters.
         query: MediaQuery,
     },
+    /// Empty variant.
     Empty {
+        /// Additional URL query parameters.
         query: MediaQuery,
     },
 }
 
 impl MediaBody {
+    /// JSON.
     pub fn json(value: Map<String, Value>) -> Self {
         Self::Json {
             value,
@@ -98,14 +112,17 @@ impl MediaBody {
         }
     }
 
+    /// JSON with query.
     pub fn json_with_query(value: Map<String, Value>, query: MediaQuery) -> Self {
         Self::Json { value, query }
     }
 
+    /// Multipart.
     pub fn multipart(form: MultipartForm) -> Self {
         Self::Multipart { form }
     }
 
+    /// Binary.
     pub fn binary(data: Bytes, content_type: impl Into<String>, query: MediaQuery) -> Self {
         Self::Binary {
             data,
@@ -114,6 +131,7 @@ impl MediaBody {
         }
     }
 
+    /// Return query.
     pub fn query(&self) -> Option<&MediaQuery> {
         match self {
             Self::Json { query, .. } | Self::Binary { query, .. } | Self::Empty { query } => {
@@ -123,6 +141,7 @@ impl MediaBody {
         }
     }
 
+    /// Return JSON object.
     pub fn json_object(&self) -> Option<&Map<String, Value>> {
         match self {
             Self::Json { value, .. } => Some(value),
@@ -135,11 +154,14 @@ impl MediaBody {
 /// avoiding cloning large JSON or multipart payloads.
 #[derive(Debug, Clone, Default)]
 pub struct SentBodyMeta {
+    /// Response format.
     pub response_format: Option<String>,
+    /// Stream format.
     pub stream_format: Option<String>,
 }
 
 impl SentBodyMeta {
+    /// From body.
     pub fn from_body(body: &MediaBody) -> Self {
         let obj = body.json_object();
         Self {
@@ -251,6 +273,7 @@ pub struct MediaSender {
 }
 
 impl MediaSender {
+    /// Return post.
     pub async fn post(&self, path: &str, body: MediaBody) -> Result<ExecutedResponse> {
         let fixed: Vec<(&str, &str)> = self
             .fixed_headers

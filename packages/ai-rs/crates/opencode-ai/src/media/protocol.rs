@@ -35,34 +35,48 @@ pub const READ_RETRY_MAX_ATTEMPTS: usize = 8;
 /// Kind of media route.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaProtocolKind {
+    /// Inline variant.
     Inline,
+    /// Stream variant.
     Stream,
+    /// Queued variant.
     Queued,
 }
 
 /// Execution mode for streaming media protocols (`generate` vs `stream`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MediaMode {
+    /// Generate variant.
     Generate,
+    /// Stream variant.
     Stream,
 }
 
 /// Wire body produced by a media protocol's request encoder.
 #[derive(Debug, Clone)]
 pub enum MediaBody {
+    /// JSON variant.
     Json {
+        /// Extracted or configured value.
         value: Map<String, Value>,
+        /// Additional URL query parameters.
         query: Vec<(String, String)>,
     },
+    /// Multipart variant.
     Multipart(MultipartForm),
+    /// Binary variant.
     Binary {
+        /// Extracted or configured value.
         value: Bytes,
+        /// Content type.
         content_type: String,
+        /// Additional URL query parameters.
         query: Vec<(String, String)>,
     },
 }
 
 impl MediaBody {
+    /// JSON.
     pub fn json(value: Map<String, Value>) -> Self {
         Self::Json {
             value,
@@ -70,14 +84,17 @@ impl MediaBody {
         }
     }
 
+    /// JSON with query.
     pub fn json_with_query(value: Map<String, Value>, query: Vec<(String, String)>) -> Self {
         Self::Json { value, query }
     }
 
+    /// Multipart.
     pub fn multipart(form: MultipartForm) -> Self {
         Self::Multipart(form)
     }
 
+    /// Binary.
     pub fn binary(value: impl Into<Bytes>, content_type: impl Into<String>) -> Self {
         Self::Binary {
             value: value.into(),
@@ -86,6 +103,7 @@ impl MediaBody {
         }
     }
 
+    /// Return JSON object.
     pub fn json_object(&self) -> Option<&Map<String, Value>> {
         match self {
             Self::Json { value, .. } => Some(value),
@@ -97,26 +115,36 @@ impl MediaBody {
 /// Reasons a provider can report for a failed queued generation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FailureKind {
+    /// Invalid request variant.
     InvalidRequest,
+    /// Authentication variant.
     Authentication,
+    /// Rate limit variant.
     RateLimit,
+    /// Content filter variant.
     ContentFilter,
+    /// Provider variant.
     Provider,
 }
 
 /// Identity of a media protocol, providing consistent error construction and JSON decoding.
 #[derive(Debug, Clone, Copy)]
 pub struct MediaIdentity {
+    /// Unique identifier.
     pub id: &'static str,
+    /// Item or tool name.
     pub name: &'static str,
+    /// Canonical provider identifier.
     pub provider: &'static str,
 }
 
 impl MediaIdentity {
+    /// Create a new `MediaIdentity`.
     pub const fn new(id: &'static str, name: &'static str, provider: &'static str) -> Self {
         Self { id, name, provider }
     }
 
+    /// Return unsupported.
     pub fn unsupported(&self, operation: impl Into<String>, message: impl Into<String>) -> AiError {
         AiError::new(AiErrorReason::Unsupported {
             message: message.into(),
@@ -126,6 +154,7 @@ impl MediaIdentity {
         })
     }
 
+    /// Return frame error.
     pub fn frame_error(&self, message: impl Into<String>, body: Option<String>) -> AiError {
         let code = reported_code(body.as_deref(), None);
         AiError::new(AiErrorReason::InvalidOutput {
@@ -137,6 +166,7 @@ impl MediaIdentity {
         })
     }
 
+    /// Return incomplete.
     pub fn incomplete(&self) -> AiError {
         AiError::new(AiErrorReason::Provider {
             message: "The provider response ended unexpectedly.".into(),
@@ -190,13 +220,18 @@ impl MediaIdentity {
 /// Decoded text response retaining raw body, HTTP context, and reported error code.
 #[derive(Debug, Clone)]
 pub struct TextOutput {
+    /// Identity.
     pub identity: MediaIdentity,
+    /// Raw response or request body payload, when available.
     pub body: String,
+    /// HTTP transport overrides (headers, query parameters, timeouts, TLS, raw body overlay).
     pub http: HttpContext,
+    /// Provider or transport error code, when reported.
     pub code: Option<String>,
 }
 
 impl TextOutput {
+    /// Return invalid.
     pub fn invalid(&self, message: impl Into<String>) -> AiError {
         AiError::new(AiErrorReason::InvalidOutput {
             message: message.into(),
@@ -207,6 +242,7 @@ impl TextOutput {
         })
     }
 
+    /// Return failed.
     pub fn failed(&self, message: impl Into<String>, failure: FailureKind) -> AiError {
         let message = message.into();
         let body = Some(self.body.clone());
@@ -252,6 +288,7 @@ impl TextOutput {
         AiError::new(reason)
     }
 
+    /// Return quota exceeded.
     pub fn quota_exceeded(&self, message: impl Into<String>) -> AiError {
         AiError::new(AiErrorReason::QuotaExceeded {
             message: message.into(),
@@ -262,6 +299,7 @@ impl TextOutput {
         })
     }
 
+    /// Return content policy.
     pub fn content_policy(&self, message: impl Into<String>) -> AiError {
         AiError::new(AiErrorReason::ContentFilter {
             message: message.into(),
@@ -349,38 +387,53 @@ impl TextOutput {
 /// Package-level job state targeted by provider status mapping tables.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StatusState {
+    /// Running variant.
     Running,
+    /// Completed variant.
     Completed,
+    /// Failed variant.
     Failed,
+    /// Cancelled variant.
     Cancelled,
+    /// Expired variant.
     Expired,
 }
 
 /// Token and initial status decoded from a queued `start` response.
 #[derive(Debug)]
 pub struct StartedToken {
+    /// Token.
     pub token: String,
+    /// HTTP status code or job state.
     pub status: GenerationStatus,
 }
 
 /// Context passed to inline/stream media decoders.
 pub struct DecodeContext<Req> {
+    /// Request.
     pub request: Req,
+    /// Raw response or request body payload, when available.
     pub body: MediaBody,
+    /// Clock.
     pub clock: Arc<dyn Clock>,
 }
 
 /// Credentials resolved for downloading a provider-origin result URL.
 #[derive(Default)]
 pub struct DownloadCredentials {
+    /// HTTP headers associated with the request or response.
     pub headers: BTreeMap<String, String>,
+    /// Per-call HTTP middlewares applied inside client middleware.
     pub middlewares: Vec<Arc<dyn HttpMiddleware>>,
 }
 
 /// Context passed to queued `status` and `result` decoders.
 pub struct PollContext {
+    /// Token.
     pub token: String,
+    /// Target model selected from a configured provider.
     pub model: Model,
+    /// Clock.
     pub clock: Arc<dyn Clock>,
     base_url: String,
     exchange_headers: BTreeMap<String, String>,
@@ -434,21 +487,27 @@ impl PollContext {
 /// Wire protocol implemented by image APIs.
 #[cfg(feature = "image")]
 pub trait ImageRouteProtocol: Send + Sync {
+    /// Return ID.
     fn id(&self) -> &'static str;
+    /// Return kind.
     fn kind(&self) -> MediaProtocolKind;
 
+    /// Return base URL for.
     fn base_url_for(&self, model: &Model) -> Option<String> {
         model.base_url().map(str::to_owned)
     }
 
+    /// Return path.
     fn path(&self, request: &crate::media::image::ImageRequest, mode: MediaMode) -> String;
 
+    /// Return encode request.
     fn encode_request(
         &self,
         request: &crate::media::image::ImageRequest,
         mode: MediaMode,
     ) -> Result<MediaBody>;
 
+    /// Return decode inline.
     fn decode_inline(
         &self,
         _response: ExecutedResponse,
@@ -462,6 +521,7 @@ pub trait ImageRouteProtocol: Send + Sync {
         })
     }
 
+    /// Return decode stream.
     fn decode_stream(
         &self,
         _response: ExecutedResponse,
@@ -475,6 +535,7 @@ pub trait ImageRouteProtocol: Send + Sync {
         }))
     }
 
+    /// Return decode start.
     fn decode_start(
         &self,
         _response: ExecutedResponse,
@@ -488,10 +549,12 @@ pub trait ImageRouteProtocol: Send + Sync {
         })
     }
 
+    /// Return status path.
     fn status_path(&self, _token: &str) -> String {
         String::new()
     }
 
+    /// Return decode status.
     fn decode_status(
         &self,
         _response: ExecutedResponse,
@@ -505,10 +568,12 @@ pub trait ImageRouteProtocol: Send + Sync {
         })
     }
 
+    /// Return result path.
     fn result_path(&self, _token: &str) -> String {
         String::new()
     }
 
+    /// Return decode result.
     fn decode_result(
         &self,
         _response: ExecutedResponse,
@@ -522,6 +587,7 @@ pub trait ImageRouteProtocol: Send + Sync {
         })
     }
 
+    /// Return cancel request.
     fn cancel_request(&self, _token: &str) -> Option<(&'static str, String)> {
         None
     }
@@ -530,39 +596,50 @@ pub trait ImageRouteProtocol: Send + Sync {
 /// Wire protocol implemented by video APIs.
 #[cfg(feature = "video")]
 pub trait VideoRouteProtocol: Send + Sync {
+    /// Return ID.
     fn id(&self) -> &'static str;
+    /// Return kind.
     fn kind(&self) -> MediaProtocolKind;
 
+    /// Return base URL for.
     fn base_url_for(&self, model: &Model) -> Option<String> {
         model.base_url().map(str::to_owned)
     }
 
+    /// Return start path.
     fn start_path(&self, request: &crate::media::video::VideoRequest) -> String;
 
+    /// Return encode start.
     fn encode_start(&self, request: &crate::media::video::VideoRequest) -> Result<MediaBody>;
 
+    /// Return decode start.
     fn decode_start(
         &self,
         response: ExecutedResponse,
         context: DecodeContext<crate::media::video::VideoRequest>,
     ) -> BoxFuture<'static, Result<StartedToken>>;
 
+    /// Return status path.
     fn status_path(&self, token: &str) -> String;
 
+    /// Return decode status.
     fn decode_status(
         &self,
         response: ExecutedResponse,
         context: PollContext,
     ) -> BoxFuture<'static, Result<GenerationStatus>>;
 
+    /// Return result path.
     fn result_path(&self, token: &str) -> String;
 
+    /// Return decode result.
     fn decode_result(
         &self,
         response: ExecutedResponse,
         context: PollContext,
     ) -> BoxFuture<'static, Result<crate::media::video::VideoResponse>>;
 
+    /// Return cancel request.
     fn cancel_request(&self, _token: &str) -> Option<(&'static str, String)> {
         None
     }
@@ -877,12 +954,16 @@ pub fn encode_uri_component(input: &str) -> String {
 /// Resolved media reference for JSON provider payloads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MediaReference {
+    /// Data URL variant.
     DataUrl(String),
+    /// URL variant.
     Url(String),
+    /// Ref variant.
     Ref(String),
 }
 
 impl MediaReference {
+    /// Return value.
     pub fn value(&self) -> &str {
         match self {
             Self::DataUrl(s) | Self::Url(s) | Self::Ref(s) => s,
@@ -930,6 +1011,7 @@ pub fn inline_bytes(route: &str, asset: &MediaAsset) -> Result<Bytes> {
     }
 }
 
+/// Inline required.
 pub fn inline_required(route: &str, asset: &MediaAsset) -> AiError {
     let source_kind = match &asset.source {
         MediaSource::Bytes { .. } => "bytes",
@@ -1102,8 +1184,11 @@ pub fn video_token_flow(input: Option<u64>, output: Option<u64>) -> Option<Usage
 /// Per-modality token flows derived from Gemini or Google Interactions usage metadata.
 #[derive(Debug, Clone, Default)]
 pub struct ModalityUsage {
+    /// Image.
     pub image: Option<UsageFlow<ImageMeter>>,
+    /// Audio asset payload.
     pub audio: Option<UsageFlow<AudioMeter>>,
+    /// Video.
     pub video: Option<UsageFlow<VideoMeter>>,
 }
 

@@ -28,8 +28,11 @@ use crate::transport::ExecutedResponse;
 use crate::transport::sse::{SseOptions, SseStream};
 
 const ADAPTER: &str = "cohere-chat";
+/// Default base URL (`https://api.cohere.com/v2`).
 pub const DEFAULT_BASE_URL: &str = "https://api.cohere.com/v2";
+/// Default endpoint path (`/chat`).
 pub const PATH: &str = "/chat";
+/// Typed `native` option keys mapped by this protocol.
 pub const NATIVE_KEYS: &[&str] = &["thinking"];
 
 const KNOWN_EVENT_TYPES: &[&str] = &[

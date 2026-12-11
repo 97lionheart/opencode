@@ -21,16 +21,21 @@ use crate::schema::options::NativeOptions;
 
 const ID: &str = "openai-embeddings";
 const NAME: &str = "OpenAI Embeddings";
+/// Default base URL (`https://api.openai.com/v1`).
 pub const DEFAULT_BASE_URL: &str = "https://api.openai.com/v1";
+/// Default endpoint path (`/embeddings`).
 pub const PATH: &str = "/embeddings";
 
 /// Typed native options for OpenAI `/embeddings`; unknown keys pass through unchanged.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct OpenAiEmbeddingOptions {
+    /// User.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user: Option<String>,
+    /// Encoding format.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub encoding_format: Option<String>,
+    /// Extra.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }

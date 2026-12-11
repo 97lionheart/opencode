@@ -132,13 +132,18 @@ pub fn digitalocean() -> Provider {
 /// Settings for Alibaba Cloud Model Studio embeddings.
 #[derive(Debug, Clone, Default)]
 pub struct AlibabaEmbeddingSettings {
+    /// Region.
     pub region: Option<String>,
+    /// Workspace ID.
     pub workspace_id: Option<String>,
+    /// Base URL override for outbound requests.
     pub base_url: Option<String>,
+    /// Per-request credential override taking precedence over provider auth.
     pub api_key: Option<Secret>,
 }
 
 impl AlibabaEmbeddingSettings {
+    /// Region.
     pub fn region(region: impl Into<String>) -> Self {
         Self {
             region: Some(region.into()),
@@ -146,6 +151,7 @@ impl AlibabaEmbeddingSettings {
         }
     }
 
+    /// Base URL.
     pub fn base_url(base_url: impl Into<String>) -> Self {
         Self {
             base_url: Some(base_url.into()),
@@ -153,11 +159,13 @@ impl AlibabaEmbeddingSettings {
         }
     }
 
+    /// Set workspace ID.
     pub fn workspace_id(mut self, workspace_id: impl Into<String>) -> Self {
         self.workspace_id = Some(workspace_id.into());
         self
     }
 
+    /// Set API key.
     pub fn api_key(mut self, key: impl Into<Secret>) -> Self {
         self.api_key = Some(key.into());
         self
@@ -208,15 +216,22 @@ pub fn alibaba(settings: AlibabaEmbeddingSettings) -> Result<Provider> {
 /// Settings for Azure OpenAI embeddings.
 #[derive(Debug, Clone, Default)]
 pub struct AzureEmbeddingSettings {
+    /// Resource name.
     pub resource_name: Option<String>,
+    /// Base URL override for outbound requests.
     pub base_url: Option<String>,
+    /// API version.
     pub api_version: Option<String>,
+    /// Query params.
     pub query_params: BTreeMap<String, String>,
+    /// Use deployment based URLs.
     pub use_deployment_based_urls: bool,
+    /// Per-request credential override taking precedence over provider auth.
     pub api_key: Option<Secret>,
 }
 
 impl AzureEmbeddingSettings {
+    /// Resource.
     pub fn resource(resource_name: impl Into<String>) -> Self {
         Self {
             resource_name: Some(resource_name.into()),
@@ -224,6 +239,7 @@ impl AzureEmbeddingSettings {
         }
     }
 
+    /// Base URL.
     pub fn base_url(base_url: impl Into<String>) -> Self {
         Self {
             base_url: Some(base_url.into()),
@@ -231,21 +247,25 @@ impl AzureEmbeddingSettings {
         }
     }
 
+    /// Set API version.
     pub fn api_version(mut self, version: impl Into<String>) -> Self {
         self.api_version = Some(version.into());
         self
     }
 
+    /// Set use deployment based URLs.
     pub fn use_deployment_based_urls(mut self, enabled: bool) -> Self {
         self.use_deployment_based_urls = enabled;
         self
     }
 
+    /// Set query param.
     pub fn query_param(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
         self.query_params.insert(name.into(), value.into());
         self
     }
 
+    /// Set API key.
     pub fn api_key(mut self, key: impl Into<Secret>) -> Self {
         self.api_key = Some(key.into());
         self
@@ -308,8 +328,11 @@ pub fn azure(settings: AzureEmbeddingSettings) -> Result<Provider> {
 /// Settings for Google Vertex AI embeddings (`:predict` and `:embedContent`).
 #[derive(Debug, Clone, Default)]
 pub struct GoogleVertexEmbeddingSettings {
+    /// Project.
     pub project: Option<String>,
+    /// Location.
     pub location: Option<String>,
+    /// Base URL override for outbound requests.
     pub base_url: Option<String>,
     /// Express Mode API key (`x-goog-api-key`). Mutually exclusive with `access_token`.
     pub api_key: Option<Secret>,
@@ -318,26 +341,31 @@ pub struct GoogleVertexEmbeddingSettings {
 }
 
 impl GoogleVertexEmbeddingSettings {
+    /// Set API key.
     pub fn api_key(mut self, key: impl Into<Secret>) -> Self {
         self.api_key = Some(key.into());
         self
     }
 
+    /// Set access token.
     pub fn access_token(mut self, token: impl Into<Secret>) -> Self {
         self.access_token = Some(token.into());
         self
     }
 
+    /// Set project.
     pub fn project(mut self, project: impl Into<String>) -> Self {
         self.project = Some(project.into());
         self
     }
 
+    /// Set location.
     pub fn location(mut self, location: impl Into<String>) -> Self {
         self.location = Some(location.into());
         self
     }
 
+    /// Set base URL.
     pub fn base_url(mut self, base_url: impl Into<String>) -> Self {
         self.base_url = Some(base_url.into());
         self
